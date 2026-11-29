@@ -1265,6 +1265,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3855344860662786744, guid: 940c43b0bb99d2b40a370c1d08751e7f, type: 3}
   m_PrefabInstance: {fileID: 1252203856}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1294654400
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1294654401}
+  m_Layer: 0
+  m_Name: Lighthouse_StartPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1294654401
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1294654400}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.04, y: 14.86, z: 36.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1348958347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4213,3 +4244,4 @@ SceneRoots:
   - {fileID: 2643999569889221893}
   - {fileID: 523225290}
   - {fileID: 2072185738}
+  - {fileID: 1294654401}
