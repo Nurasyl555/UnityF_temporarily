@@ -6,14 +6,23 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/SunfallUI/MainMenu.unity
+    guid: 77dbbff987004b1da9150d23bb98b480
+  - enabled: 1
+    path: Assets/Scenes/Beach.unity
+    guid: 6f37e367c215b4b6fbd10174183a8447
+  - enabled: 1
+    path: Assets/Scenes/Jungle_Work.unity
+    guid: 6092aa592b5364e25ae56ecff3cd75ec
+  - enabled: 1
+    path: Assets/Scenes/Lighthouse.unity
+    guid: 3370b9499a5d649d8ba3fff99986c27c
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
     path: Assets/Scenes/MainScene.unity
     guid: 37c8a3fbbe413f5459eed210877bc370
-  - enabled: 1
-    path: Assets/Scenes/Beach.unity
-    guid: 6f37e367c215b4b6fbd10174183a8447
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

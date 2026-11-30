@@ -51,6 +51,14 @@ namespace SunfallHaven.Core
             }
         }
 
+        public void BindInterface(GameObject pause, GameObject victory)
+        {
+            pausePanel = pause;
+            victoryPanel = victory;
+            pausePanel.SetActive(IsPaused);
+            victoryPanel.SetActive(IsVictory);
+        }
+
         public void TogglePause()
         {
             SetPaused(!IsPaused);
