@@ -45,16 +45,7 @@ namespace SunfallHaven.UI
 
         void Start()
         {
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var canvas = new GameObject("Interface", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvas.transform.SetParent(transform, false);
-            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.GetComponent<Canvas>().sortingOrder = 100;
-            var scale = canvas.GetComponent<CanvasScaler>();
-            scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scale.referenceResolution = new Vector2(1440,810);
-            scale.matchWidthOrHeight = .55f;
-            screen = (RectTransform)canvas.transform;
+            CreateCanvas();
             if (!FindFirstObjectByType<EventSystem>())
                 new GameObject("Interface Input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
 
@@ -71,6 +62,28 @@ namespace SunfallHaven.UI
             if (!flow) flow = gameObject.AddComponent<GameFlowManager>();
             bag = FindFirstObjectByType<PlayerInventory>();
             interaction = FindFirstObjectByType<PlayerInteraction>();
+            BuildLevelPanels(level);
+            flow.BindInterface(pause.gameObject,victory.gameObject);
+            flow.OnPauseChanged += PauseChanged;
+            flow.OnVictory += Won;
+        }
+
+        void CreateCanvas()
+        {
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var canvas = new GameObject("Interface", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvas.transform.SetParent(transform, false);
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.GetComponent<Canvas>().sortingOrder = 100;
+            var scale = canvas.GetComponent<CanvasScaler>();
+            scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scale.referenceResolution = new Vector2(1440,810);
+            scale.matchWidthOrHeight = .55f;
+            screen = (RectTransform)canvas.transform;
+        }
+
+        void BuildLevelPanels(string level)
+        {
             hud = Layer("HUD");
             var badge = Box(hud,"Location",.026f,.86f,.36f,.966f,Pine);
             Label(badge,"SUNFALL HAVEN",.06f,.54f,.96f,.94f,15,Gold);
@@ -82,14 +95,32 @@ namespace SunfallHaven.UI
             Shade(pause);
             var frame = Picture(pause,"Frame",.24f,.12f,.76f,.88f,false).rectTransform;
             Label(frame,"Paused",.13f,.64f,.87f,.85f,48,Ink,true);
-            ButtonAt(frame,"Resume",.28f,.49f,.72f,.61f,flow.ResumeGame);
-            ButtonAt(frame,"Restart level",.28f,.34f,.72f,.46f,flow.RestartLevel);
+            ButtonAt(frame,"Resume",.28f,.49f,.72f,.61f,() => flow.ResumeGame());
+            ButtonAt(frame,"Restart level",.28f,.34f,.72f,.46f,() => flow.RestartLevel());
             ButtonAt(frame,"Main menu",.28f,.19f,.72f,.31f,Menu);
             victory = BuildCover(true);
-            flow.BindInterface(pause.gameObject,victory.gameObject);
-            flow.OnPauseChanged += PauseChanged;
-            flow.OnVictory += Won;
         }
+
+#if UNITY_EDITOR
+        public void DrawEditorPreview(string page)
+        {
+            CreateCanvas();
+            if (page == "Main menu" || page == "How to play")
+            {
+                BuildCover(false);
+                book.gameObject.SetActive(page == "How to play");
+            }
+            else
+            {
+                BuildLevelPanels("Beach");
+                hud.gameObject.SetActive(page == "HUD");
+                pause.gameObject.SetActive(page == "Pause");
+                victory.gameObject.SetActive(page == "Victory");
+                inventoryText.text = "Machete equipped";
+            }
+            screen.GetComponent<GraphicRaycaster>().enabled = false;
+        }
+#endif
 
         RectTransform BuildCover(bool won)
         {
