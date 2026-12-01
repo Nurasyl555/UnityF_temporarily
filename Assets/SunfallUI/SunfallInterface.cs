@@ -16,12 +16,15 @@ namespace SunfallHaven.UI
         static readonly Color Ivory = new Color32(255,244,211,255);
         static readonly Color Pine = new Color32(21,58,53,245);
         static readonly Color Gold = new Color32(251,196,92,255);
-        RectTransform screen, book, pause, victory, hud;
+        RectTransform screen;
+        [SerializeField] RectTransform title, book, pause, victory, hud;
+        [SerializeField] Text levelName;
+        [SerializeField] Button startButton, helpButton, backButton, resumeButton, restartButton, pauseMenuButton, replayButton, winMenuButton;
         GameFlowManager flow;
         PlayerInventory bag;
         PlayerInteraction interaction;
-        RawImage machete;
-        Text inventoryText;
+        [SerializeField] RawImage machete;
+        [SerializeField] Text inventoryText;
         bool isMenu;
         Font font;
 
@@ -38,31 +41,40 @@ namespace SunfallHaven.UI
             switch (scene.name)
             {
                 case "MainMenu": case "Beach": case "Jungle_Work": case "Lighthouse":
-                    new GameObject("Sunfall Interface").AddComponent<SunfallInterface>();
+                    if (FindFirstObjectByType<SunfallInterface>()) break;
+                    var layout = Resources.Load<SunfallInterface>("SunfallLayout");
+                    if (layout) Instantiate(layout);
                     break;
             }
         }
 
         void Start()
         {
-            CreateCanvas();
             if (!FindFirstObjectByType<EventSystem>())
                 new GameObject("Interface Input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
 
             string level = SceneManager.GetActiveScene().name;
             isMenu = level == "MainMenu";
+            ShowPage(isMenu ? "Main menu" : "HUD");
             if (isMenu)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
-                BuildCover(false);
+                startButton.onClick.AddListener(NewGame);
+                helpButton.onClick.AddListener(() => book.gameObject.SetActive(true));
+                backButton.onClick.AddListener(() => book.gameObject.SetActive(false));
                 return;
             }
             flow = FindFirstObjectByType<GameFlowManager>();
             if (!flow) flow = gameObject.AddComponent<GameFlowManager>();
             bag = FindFirstObjectByType<PlayerInventory>();
             interaction = FindFirstObjectByType<PlayerInteraction>();
-            BuildLevelPanels(level);
+            levelName.text = level == "Jungle_Work" ? "Jungle" : level;
+            resumeButton.onClick.AddListener(flow.ResumeGame);
+            restartButton.onClick.AddListener(flow.RestartLevel);
+            pauseMenuButton.onClick.AddListener(Menu);
+            replayButton.onClick.AddListener(NewGame);
+            winMenuButton.onClick.AddListener(Menu);
             flow.BindInterface(pause.gameObject,victory.gameObject);
             flow.OnPauseChanged += PauseChanged;
             flow.OnVictory += Won;
@@ -87,7 +99,7 @@ namespace SunfallHaven.UI
             hud = Layer("HUD");
             var badge = Box(hud,"Location",.026f,.86f,.36f,.966f,Pine);
             Label(badge,"SUNFALL HAVEN",.06f,.54f,.96f,.94f,15,Gold);
-            Label(badge,level=="Jungle_Work"?"Jungle":level,.06f,.04f,.96f,.57f,28,Ivory);
+            levelName = Label(badge,level=="Jungle_Work"?"Jungle":level,.06f,.04f,.96f,.57f,28,Ivory);
             var slot = Box(hud,"Equipment",.75f,.875f,.975f,.966f,Pine);
             machete = Picture(slot,"Machete",.03f,.1f,.29f,.9f,true);
             inventoryText = Label(slot,"",.30f,.05f,.99f,.95f,20,Ivory);
@@ -95,30 +107,29 @@ namespace SunfallHaven.UI
             Shade(pause);
             var frame = Picture(pause,"Frame",.24f,.12f,.76f,.88f,false).rectTransform;
             Label(frame,"Paused",.13f,.64f,.87f,.85f,48,Ink,true);
-            ButtonAt(frame,"Resume",.28f,.49f,.72f,.61f,() => flow.ResumeGame());
-            ButtonAt(frame,"Restart level",.28f,.34f,.72f,.46f,() => flow.RestartLevel());
-            ButtonAt(frame,"Main menu",.28f,.19f,.72f,.31f,Menu);
+            resumeButton = ButtonAt(frame,"Resume",.28f,.49f,.72f,.61f);
+            restartButton = ButtonAt(frame,"Restart level",.28f,.34f,.72f,.46f);
+            pauseMenuButton = ButtonAt(frame,"Main menu",.28f,.19f,.72f,.31f);
             victory = BuildCover(true);
         }
 
+        public void ShowPage(string page)
+        {
+            title.gameObject.SetActive(page == "Main menu" || page == "How to play");
+            book.gameObject.SetActive(page == "How to play");
+            hud.gameObject.SetActive(page == "HUD");
+            pause.gameObject.SetActive(page == "Pause");
+            victory.gameObject.SetActive(page == "Victory");
+        }
+
 #if UNITY_EDITOR
-        public void DrawEditorPreview(string page)
+        public void CreateEditableLayout()
         {
             CreateCanvas();
-            if (page == "Main menu" || page == "How to play")
-            {
-                BuildCover(false);
-                book.gameObject.SetActive(page == "How to play");
-            }
-            else
-            {
-                BuildLevelPanels("Beach");
-                hud.gameObject.SetActive(page == "HUD");
-                pause.gameObject.SetActive(page == "Pause");
-                victory.gameObject.SetActive(page == "Victory");
-                inventoryText.text = "Machete equipped";
-            }
-            screen.GetComponent<GraphicRaycaster>().enabled = false;
+            title = BuildCover(false);
+            BuildLevelPanels("Beach");
+            inventoryText.text = "Machete equipped";
+            ShowPage("Main menu");
         }
 #endif
 
@@ -130,17 +141,18 @@ namespace SunfallHaven.UI
             Label(card,won?"LIGHTHOUSE":"ISLAND ADVENTURE",.10f,.78f,.94f,.90f,18,Gold);
             Label(card,won?"Treasure found!":"Sunfall Haven",.10f,.54f,.94f,.78f,54,Ivory);
             Label(card,won?"The island’s treasure is yours.":"Follow the island trail to the lighthouse.",.10f,.43f,.94f,.56f,21,Ivory);
-            ButtonAt(card,won?"Play again":"Start adventure",.10f,.24f,.90f,.38f,NewGame);
-            if (won) ButtonAt(card,"Main menu",.10f,.07f,.90f,.20f,Menu);
+            var primary = ButtonAt(card,won?"Play again":"Start adventure",.10f,.24f,.90f,.38f);
+            if (won) replayButton = primary; else startButton = primary;
+            if (won) winMenuButton = ButtonAt(card,"Main menu",.10f,.07f,.90f,.20f);
             else
             {
-                ButtonAt(card,"How to play",.10f,.07f,.90f,.20f,()=>book.gameObject.SetActive(true));
+                helpButton = ButtonAt(card,"How to play",.10f,.07f,.90f,.20f);
                 book = Layer("How to play");
                 Shade(book);
                 var frame = Picture(book,"Frame",.20f,.10f,.80f,.90f,false).rectTransform;
                 Label(frame,"How to play",.13f,.62f,.87f,.83f,44,Ink,true);
                 Label(frame,"WASD   Move       Shift   Sprint\nSpace   Jump       E   Interact\nMouse   Look       Esc   Pause",.15f,.32f,.85f,.63f,25,Ink,true);
-                ButtonAt(frame,"Back",.32f,.15f,.68f,.28f,()=>book.gameObject.SetActive(false));
+                backButton = ButtonAt(frame,"Back",.32f,.15f,.68f,.28f);
                 book.gameObject.SetActive(false);
             }
             return page;
@@ -212,13 +224,14 @@ namespace SunfallHaven.UI
             label.raycastTarget=false;
             return label;
         }
-        void ButtonAt(RectTransform parent,string caption,float x,float y,float right,float top,UnityEngine.Events.UnityAction action)
+        Button ButtonAt(RectTransform parent,string caption,float x,float y,float right,float top)
         {
             var r=Box(parent,caption,x,y,right,top,Gold);
             var button=r.gameObject.AddComponent<Button>();
             button.targetGraphic=r.GetComponent<Image>();
-            button.onClick.AddListener(action);
+            
             Label(r,caption,.04f,.05f,.96f,.95f,24,Ink,true);
+            return button;
         }
     }
 }
