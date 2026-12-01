@@ -1,3 +1,4 @@
+using SunfallHaven.Saving;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,9 +27,12 @@ namespace SunfallHaven.CameraControl
 
         private float yaw;
         private float pitch = 15f;
+        private SunfallHaven.Core.GameFlowManager flowManager;
 
         private void Start()
         {
+            mouseSensitivity = GameSaveSystem.LoadMouseSensitivity(mouseSensitivity);
+
             if (target == null)
             {
                 GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -48,6 +52,11 @@ namespace SunfallHaven.CameraControl
 
         private void Update()
         {
+            if (flowManager == null)
+            {
+                flowManager = FindFirstObjectByType<SunfallHaven.Core.GameFlowManager>();
+            }
+
             if (Time.timeScale <= 0f)
             {
                 if (Cursor.lockState != CursorLockMode.None)
@@ -57,7 +66,7 @@ namespace SunfallHaven.CameraControl
                 return;
             }
 
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (flowManager == null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 LockCursor(false);
             }
@@ -123,6 +132,11 @@ namespace SunfallHaven.CameraControl
             }
 
             return pivot + direction.normalized * Mathf.Max(0.4f, closestDistance);
+        }
+
+        public void SetMouseSensitivity(float sensitivity)
+        {
+            mouseSensitivity = Mathf.Clamp(sensitivity, 0.02f, 1.0f);
         }
 
         private static void LockCursor(bool locked)

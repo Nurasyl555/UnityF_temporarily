@@ -3,31 +3,45 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using SunfallHaven.CameraControl;
 using SunfallHaven.Core;
 using SunfallHaven.Inventory;
 using SunfallHaven.Interaction;
+using SunfallHaven.Respawn;
 using SunfallHaven.Saving;
 
 namespace SunfallHaven.UI
 {
     public sealed class SunfallInterface : MonoBehaviour
     {
-        static readonly Color Ink = new Color32(49,33,22,255);
-        static readonly Color Ivory = new Color32(255,244,211,255);
-        static readonly Color Pine = new Color32(21,58,53,245);
-        static readonly Color Gold = new Color32(251,196,92,255);
-        RectTransform screen, book, pause, victory, hud;
+        static readonly Color Ink = new Color32(49, 33, 22, 255);
+        static readonly Color Ivory = new Color32(255, 244, 211, 255);
+        static readonly Color Pine = new Color32(21, 58, 53, 245);
+        static readonly Color Gold = new Color32(251, 196, 92, 255);
+
+        RectTransform screen, book, settingsPanel, pause, victory, hud;
+        RectTransform promptBox, toastBox;
         GameFlowManager flow;
         PlayerInventory bag;
         PlayerInteraction interaction;
+        PlayerRespawn playerRespawn;
+        ThirdPersonCamera thirdPersonCamera;
+        JunglePortal junglePortal;
+        LighthouseBeacon lighthouseBeacon;
+
         RawImage machete;
-        Text inventoryText;
+        Text inventoryText, objectiveText, promptText, toastText;
+        Text volumeLabel, sensitivityLabel;
+        Slider volumeSlider, sensitivitySlider;
+        float toastTimer;
+        string levelName;
         bool isMenu;
         Font font;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
+            AudioListener.volume = GameSaveSystem.LoadVolume(1f);
             SceneManager.sceneLoaded -= Install;
             SceneManager.sceneLoaded += Install;
         }
@@ -37,7 +51,10 @@ namespace SunfallHaven.UI
             if (mode == LoadSceneMode.Additive) return;
             switch (scene.name)
             {
-                case "MainMenu": case "Beach": case "Jungle_Work": case "Lighthouse":
+                case "MainMenu":
+                case "Beach":
+                case "Jungle_Work":
+                case "Lighthouse":
                     new GameObject("Sunfall Interface").AddComponent<SunfallInterface>();
                     break;
             }
@@ -45,149 +62,442 @@ namespace SunfallHaven.UI
 
         void Start()
         {
+            AudioListener.volume = GameSaveSystem.LoadVolume(1f);
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
             var canvas = new GameObject("Interface", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvas.transform.SetParent(transform, false);
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.GetComponent<Canvas>().sortingOrder = 100;
+
             var scale = canvas.GetComponent<CanvasScaler>();
             scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scale.referenceResolution = new Vector2(1440,810);
-            scale.matchWidthOrHeight = .55f;
+            scale.referenceResolution = new Vector2(1440, 810);
+            scale.matchWidthOrHeight = 0.55f;
             screen = (RectTransform)canvas.transform;
-            if (!FindFirstObjectByType<EventSystem>())
-                new GameObject("Interface Input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
 
-            string level = SceneManager.GetActiveScene().name;
-            isMenu = level == "MainMenu";
+            if (!FindFirstObjectByType<EventSystem>())
+            {
+                new GameObject("Interface Input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
+            }
+
+            levelName = SceneManager.GetActiveScene().name;
+            isMenu = levelName == "MainMenu";
+            settingsPanel = BuildSettingsPanel();
+
             if (isMenu)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
                 BuildCover(false);
+                settingsPanel.SetAsLastSibling();
                 return;
             }
+
             flow = FindFirstObjectByType<GameFlowManager>();
             if (!flow) flow = gameObject.AddComponent<GameFlowManager>();
             bag = FindFirstObjectByType<PlayerInventory>();
             interaction = FindFirstObjectByType<PlayerInteraction>();
-            hud = Layer("HUD");
-            var badge = Box(hud,"Location",.026f,.86f,.36f,.966f,Pine);
-            Label(badge,"SUNFALL HAVEN",.06f,.54f,.96f,.94f,15,Gold);
-            Label(badge,level=="Jungle_Work"?"Jungle":level,.06f,.04f,.96f,.57f,28,Ivory);
-            var slot = Box(hud,"Equipment",.75f,.875f,.975f,.966f,Pine);
-            machete = Picture(slot,"Machete",.03f,.1f,.29f,.9f,true);
-            inventoryText = Label(slot,"",.30f,.05f,.99f,.95f,20,Ivory);
-            pause = Layer("Pause");
-            Shade(pause);
-            var frame = Picture(pause,"Frame",.24f,.12f,.76f,.88f,false).rectTransform;
-            Label(frame,"Paused",.13f,.64f,.87f,.85f,48,Ink,true);
-            ButtonAt(frame,"Resume",.28f,.49f,.72f,.61f,flow.ResumeGame);
-            ButtonAt(frame,"Restart level",.28f,.34f,.72f,.46f,flow.RestartLevel);
-            ButtonAt(frame,"Main menu",.28f,.19f,.72f,.31f,Menu);
+            playerRespawn = FindFirstObjectByType<PlayerRespawn>();
+            thirdPersonCamera = FindFirstObjectByType<ThirdPersonCamera>();
+            junglePortal = FindFirstObjectByType<JunglePortal>();
+            lighthouseBeacon = FindFirstObjectByType<LighthouseBeacon>();
+
+            if (interaction) interaction.SetDebugPromptEnabled(false);
+            if (playerRespawn) playerRespawn.SetDebugBannerEnabled(false);
+
+            BuildGameplayHud();
+            pause = BuildPausePanel();
             victory = BuildCover(true);
-            flow.BindInterface(pause.gameObject,victory.gameObject);
+            settingsPanel.SetAsLastSibling();
+
+            flow.BindInterface(pause.gameObject, victory.gameObject);
             flow.OnPauseChanged += PauseChanged;
             flow.OnVictory += Won;
+            ScenePortal.OnAnyPortalBlocked += ShowWarningToast;
+            LighthouseBeacon.OnAnyBeaconActivated += ShowAccentToast;
+            PlayerRespawn.OnAnyRespawnBannerRequested += ShowRespawnToast;
+        }
+
+        void BuildGameplayHud()
+        {
+            hud = Layer("HUD");
+
+            var badge = Box(hud, "Location", .026f, .795f, .39f, .966f, Pine);
+            Label(badge, "SUNFALL HAVEN", .05f, .66f, .96f, .94f, 14, Gold);
+            string displayLevel = levelName == "Jungle_Work" ? "Jungle" : levelName;
+            Label(badge, displayLevel, .05f, .31f, .96f, .68f, 26, Ivory);
+            objectiveText = Label(badge, "", .05f, .05f, .96f, .33f, 16, Gold);
+
+            var slot = Box(hud, "Equipment", .74f, .875f, .975f, .966f, Pine);
+            machete = Picture(slot, "Machete", .03f, .1f, .29f, .9f, true);
+            inventoryText = Label(slot, "", .30f, .05f, .98f, .95f, 20, Ivory);
+
+            promptBox = Box(hud, "Prompt", .30f, .06f, .70f, .125f, Pine);
+            promptText = Label(promptBox, "", .04f, .08f, .96f, .92f, 22, Gold, true);
+            promptBox.gameObject.SetActive(false);
+
+            toastBox = Box(hud, "Toast", .26f, .86f, .74f, .935f, new Color32(16, 42, 42, 240));
+            toastText = Label(toastBox, "", .04f, .08f, .96f, .92f, 22, Ivory, true);
+            toastBox.gameObject.SetActive(false);
+        }
+
+        RectTransform BuildPausePanel()
+        {
+            var page = Layer("Pause");
+            Shade(page);
+            var frame = Picture(page, "Frame", .24f, .10f, .76f, .90f, false).rectTransform;
+            Label(frame, "Paused", .13f, .69f, .87f, .86f, 46, Ink, true);
+            ButtonAt(frame, "Resume", .28f, .55f, .72f, .66f, flow.ResumeGame);
+            ButtonAt(frame, "Restart level", .28f, .42f, .72f, .53f, flow.RestartLevel);
+            ButtonAt(frame, "Settings", .28f, .29f, .72f, .40f, OpenSettings);
+            ButtonAt(frame, "Main menu", .28f, .16f, .72f, .27f, Menu);
+            return page;
+        }
+
+        RectTransform BuildSettingsPanel()
+        {
+            var page = Layer("Settings");
+            Shade(page);
+            var frame = Picture(page, "Frame", .22f, .10f, .78f, .90f, false).rectTransform;
+            Label(frame, "Settings", .13f, .69f, .87f, .86f, 44, Ink, true);
+
+            float savedVol = GameSaveSystem.LoadVolume(1f);
+            float savedSens = GameSaveSystem.LoadMouseSensitivity(0.15f);
+
+            volumeLabel = Label(frame, "", .18f, .57f, .82f, .65f, 22, Ink, true);
+            volumeSlider = SliderAt(frame, "VolumeSlider", .20f, .50f, .80f, .56f, 0f, 1f, savedVol, OnVolumeChanged);
+            UpdateVolumeLabel(savedVol);
+
+            sensitivityLabel = Label(frame, "", .18f, .39f, .82f, .47f, 22, Ink, true);
+            sensitivitySlider = SliderAt(frame, "SensitivitySlider", .20f, .32f, .80f, .38f, 0.03f, 0.50f, savedSens, OnSensitivityChanged);
+            UpdateSensitivityLabel(savedSens);
+
+            ButtonAt(frame, "Back", .30f, .15f, .70f, .26f, CloseSettings);
+            page.gameObject.SetActive(false);
+            return page;
         }
 
         RectTransform BuildCover(bool won)
         {
-            var page = Layer(won?"Victory":"Title");
-            Picture(page,won?"Treasure":"Island",0,0,1,1,false,true);
-            var card = Box(page,"Menu",won?.55f:.055f,.17f,won?.95f:.455f,.81f,new Color32(16,42,42,238));
-            Label(card,won?"LIGHTHOUSE":"ISLAND ADVENTURE",.10f,.78f,.94f,.90f,18,Gold);
-            Label(card,won?"Treasure found!":"Sunfall Haven",.10f,.54f,.94f,.78f,54,Ivory);
-            Label(card,won?"The island’s treasure is yours.":"Follow the island trail to the lighthouse.",.10f,.43f,.94f,.56f,21,Ivory);
-            ButtonAt(card,won?"Play again":"Start adventure",.10f,.24f,.90f,.38f,NewGame);
-            if (won) ButtonAt(card,"Main menu",.10f,.07f,.90f,.20f,Menu);
-            else
+            var page = Layer(won ? "Victory" : "Title");
+            Picture(page, won ? "Treasure" : "Island", 0, 0, 1, 1, false, true);
+
+            float cardBottom = won ? .17f : .08f;
+            float cardTop = won ? .81f : .92f;
+            var card = Box(page, "Menu", won ? .53f : .055f, cardBottom, won ? .95f : .455f, cardTop, new Color32(16, 42, 42, 238));
+
+            if (won)
             {
-                ButtonAt(card,"How to play",.10f,.07f,.90f,.20f,()=>book.gameObject.SetActive(true));
-                book = Layer("How to play");
-                Shade(book);
-                var frame = Picture(book,"Frame",.20f,.10f,.80f,.90f,false).rectTransform;
-                Label(frame,"How to play",.13f,.62f,.87f,.83f,44,Ink,true);
-                Label(frame,"WASD   Move       Shift   Sprint\nSpace   Jump       E   Interact\nMouse   Look       Esc   Pause",.15f,.32f,.85f,.63f,25,Ink,true);
-                ButtonAt(frame,"Back",.32f,.15f,.68f,.28f,()=>book.gameObject.SetActive(false));
-                book.gameObject.SetActive(false);
+                Label(card, "LIGHTHOUSE", .10f, .78f, .94f, .90f, 18, Gold);
+                Label(card, "YOU FOUND THE TREASURE!", .10f, .52f, .94f, .78f, 44, Ivory);
+                Label(card, "The island's treasure is yours.", .10f, .41f, .94f, .53f, 21, Ivory);
+                ButtonAt(card, "Play again", .10f, .24f, .90f, .38f, NewGame);
+                ButtonAt(card, "Main menu", .10f, .07f, .90f, .20f, Menu);
+                return page;
             }
+
+            Label(card, "ISLAND ADVENTURE", .10f, .84f, .94f, .93f, 17, Gold);
+            Label(card, "Sunfall Haven", .10f, .66f, .94f, .84f, 50, Ivory);
+            Label(card, "Follow the island trail to the lighthouse.", .10f, .58f, .94f, .67f, 20, Ivory);
+
+            ButtonAt(card, "New Game", .10f, .45f, .90f, .55f, NewGame);
+
+            bool hasSave = GameSaveSystem.HasSavedProgress();
+            var continueBtn = ButtonAt(card, "Continue", .10f, .34f, .90f, .44f, ContinueGame);
+            continueBtn.interactable = hasSave;
+            if (!hasSave)
+            {
+                continueBtn.GetComponent<Image>().color = new Color32(130, 120, 95, 160);
+            }
+
+            ButtonAt(card, "Settings", .10f, .23f, .90f, .33f, OpenSettings);
+            ButtonAt(card, "How to play", .10f, .12f, .90f, .22f, () => book.gameObject.SetActive(true));
+            ButtonAt(card, "Quit", .10f, .02f, .90f, .105f, QuitGame);
+
+            book = Layer("How to play");
+            Shade(book);
+            var frame = Picture(book, "Frame", .20f, .10f, .80f, .90f, false).rectTransform;
+            Label(frame, "How to play", .13f, .62f, .87f, .83f, 44, Ink, true);
+            Label(frame, "WASD   Move       Shift   Sprint\nSpace   Jump       E   Interact\nMouse   Look       Esc   Pause", .15f, .32f, .85f, .63f, 25, Ink, true);
+            ButtonAt(frame, "Back", .32f, .15f, .68f, .28f, () => book.gameObject.SetActive(false));
+            book.gameObject.SetActive(false);
+
             return page;
         }
 
         void Update()
         {
-            if (!inventoryText || !hud.gameObject.activeSelf) return;
+            if (isMenu) return;
+
+            if (toastTimer > 0f)
+            {
+                toastTimer -= Time.unscaledDeltaTime;
+                if (toastTimer <= 0f && toastBox)
+                {
+                    toastBox.gameObject.SetActive(false);
+                }
+            }
+
+            if (!hud || !hud.gameObject.activeSelf) return;
+
             bool equipped = bag && bag.HasItem("Machete");
             machete.enabled = equipped;
             inventoryText.text = equipped ? "Machete equipped" : "No machete";
+
+            UpdateObjectiveText(equipped);
+            UpdateInteractionPrompt();
+        }
+
+        void UpdateObjectiveText(bool hasMachete)
+        {
+            if (!objectiveText) return;
+
+            if (levelName == "Beach")
+            {
+                objectiveText.text = hasMachete
+                    ? "Goal: Enter the portal to the Jungle"
+                    : "Goal: Cross the crates and find the Machete";
+            }
+            else if (levelName == "Jungle_Work")
+            {
+                int cutCount = 0;
+                int totalCount = 0;
+                if (junglePortal != null)
+                {
+                    junglePortal.GetProgress(out cutCount, out totalCount);
+                }
+                else
+                {
+                    CuttableTree.GetGoalProgress(out cutCount, out totalCount);
+                }
+
+                objectiveText.text = cutCount < totalCount
+                    ? $"Goal: Cut path trees ({cutCount}/{totalCount}), avoid white pines"
+                    : "Goal: Cross the bridge to the Lighthouse portal";
+            }
+            else if (levelName == "Lighthouse")
+            {
+                bool lit = lighthouseBeacon != null && lighthouseBeacon.IsActivated;
+                objectiveText.text = lit
+                    ? "Goal: Open the Treasure Chest!"
+                    : "Goal: Activate the Lighthouse lever";
+            }
+        }
+
+        void UpdateInteractionPrompt()
+        {
+            if (!promptBox || !promptText) return;
+
+            string current = interaction != null ? interaction.CurrentPrompt : string.Empty;
+            bool show = !string.IsNullOrEmpty(current);
+            if (promptBox.gameObject.activeSelf != show)
+            {
+                promptBox.gameObject.SetActive(show);
+            }
+
+            if (show)
+            {
+                promptText.text = current;
+            }
+        }
+
+        void OpenSettings()
+        {
+            if (settingsPanel) settingsPanel.gameObject.SetActive(true);
+        }
+
+        void CloseSettings()
+        {
+            SaveCurrentSettings();
+            if (settingsPanel) settingsPanel.gameObject.SetActive(false);
+        }
+
+        void OnVolumeChanged(float value)
+        {
+            AudioListener.volume = Mathf.Clamp01(value);
+            UpdateVolumeLabel(value);
+            SaveCurrentSettings();
+        }
+
+        void OnSensitivityChanged(float value)
+        {
+            if (thirdPersonCamera == null)
+            {
+                thirdPersonCamera = FindFirstObjectByType<ThirdPersonCamera>();
+            }
+            if (thirdPersonCamera != null)
+            {
+                thirdPersonCamera.SetMouseSensitivity(value);
+            }
+
+            UpdateSensitivityLabel(value);
+            SaveCurrentSettings();
+        }
+
+        void SaveCurrentSettings()
+        {
+            float vol = volumeSlider != null ? volumeSlider.value : GameSaveSystem.LoadVolume(1f);
+            float sens = sensitivitySlider != null ? sensitivitySlider.value : GameSaveSystem.LoadMouseSensitivity(0.15f);
+            GameSaveSystem.SaveSettings(vol, sens);
+        }
+
+        void UpdateVolumeLabel(float value)
+        {
+            if (volumeLabel) volumeLabel.text = $"Master Volume: {Mathf.RoundToInt(value * 100f)}%";
+        }
+
+        void UpdateSensitivityLabel(float value)
+        {
+            if (sensitivityLabel) sensitivityLabel.text = $"Mouse Sensitivity: {value:F2}";
+        }
+
+        void ShowWarningToast(string msg) => ShowToast(msg, Gold, 2.2f);
+        void ShowAccentToast(string msg) => ShowToast(msg, Ivory, 3.0f);
+        void ShowRespawnToast() => ShowToast("RESPAWN!", new Color(1f, 0.45f, 0.45f), 1.5f);
+
+        void ShowToast(string msg, Color color, float duration)
+        {
+            if (!toastBox || !toastText || string.IsNullOrEmpty(msg)) return;
+            toastText.text = msg;
+            toastText.color = color;
+            toastTimer = duration;
+            toastBox.gameObject.SetActive(true);
         }
 
         void PauseChanged(bool paused)
         {
-            hud.gameObject.SetActive(!paused);
+            if (hud) hud.gameObject.SetActive(!paused);
             if (interaction) interaction.enabled = !paused;
+            if (!paused && settingsPanel) settingsPanel.gameObject.SetActive(false);
         }
+
         void Won() => PauseChanged(true);
+
         void OnDestroy()
         {
+            ScenePortal.OnAnyPortalBlocked -= ShowWarningToast;
+            LighthouseBeacon.OnAnyBeaconActivated -= ShowAccentToast;
+            PlayerRespawn.OnAnyRespawnBannerRequested -= ShowRespawnToast;
+
             if (!flow) return;
             flow.OnPauseChanged -= PauseChanged;
             flow.OnVictory -= Won;
         }
-        static void NewGame() { GameSaveSystem.ClearAllSaves(); Load("Beach"); }
-        static void Menu() => Load("MainMenu");
-        static void Load(string scene) { Time.timeScale=1; SceneManager.LoadScene(scene); }
 
-        RectTransform Layer(string name) => Rect(screen,name,0,0,1,1);
-        static RectTransform Rect(RectTransform parent,string name,float x,float y,float right,float top)
+        static void NewGame()
         {
-            var r = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
-            r.SetParent(parent,false);
-            r.anchorMin=new Vector2(x,y); r.anchorMax=new Vector2(right,top);
-            r.offsetMin=Vector2.zero; r.offsetMax=Vector2.zero;
+            GameSaveSystem.ClearAllSaves();
+            Load("Beach");
+        }
+
+        static void ContinueGame()
+        {
+            string targetScene = GameSaveSystem.LoadLastScene("Beach");
+            Load(targetScene);
+        }
+
+        static void Menu() => Load("MainMenu");
+
+        static void Load(string scene)
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(scene);
+        }
+
+        static void QuitGame()
+        {
+            Debug.Log("[SunfallUI] QuitGame called.");
+            Application.Quit();
+        }
+
+        RectTransform Layer(string name) => Rect(screen, name, 0, 0, 1, 1);
+
+        static RectTransform Rect(RectTransform parent, string name, float x, float y, float right, float top)
+        {
+            var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            r.SetParent(parent, false);
+            r.anchorMin = new Vector2(x, y);
+            r.anchorMax = new Vector2(right, top);
+            r.offsetMin = Vector2.zero;
+            r.offsetMax = Vector2.zero;
             return r;
         }
-        static RectTransform Box(RectTransform parent,string name,float x,float y,float right,float top,Color color)
+
+        static RectTransform Box(RectTransform parent, string name, float x, float y, float right, float top, Color color)
         {
-            var r=Rect(parent,name,x,y,right,top);
-            r.gameObject.AddComponent<Image>().color=color;
+            var r = Rect(parent, name, x, y, right, top);
+            r.gameObject.AddComponent<Image>().color = color;
             return r;
         }
-        static void Shade(RectTransform page) => Box(page,"Shade",0,0,1,1,new Color32(11,30,31,185));
-        static RawImage Picture(RectTransform parent,string name,float x,float y,float right,float top,bool fit,bool cover=false)
+
+        static void Shade(RectTransform page) => Box(page, "Shade", 0, 0, 1, 1, new Color32(11, 30, 31, 185));
+
+        static RawImage Picture(RectTransform parent, string name, float x, float y, float right, float top, bool fit, bool cover = false)
         {
-            var slot=Rect(parent,name,x,y,right,top);
-            var view=Rect(slot,"Artwork",0,0,1,1);
-            var image=view.gameObject.AddComponent<RawImage>();
+            var slot = Rect(parent, name, x, y, right, top);
+            var view = Rect(slot, "Artwork", 0, 0, 1, 1);
+            var image = view.gameObject.AddComponent<RawImage>();
             var artwork = SunfallArtwork.Current;
             if (!artwork) artwork = Resources.Load<SunfallArtwork>("SunfallArtwork");
-            image.texture = artwork ? artwork.Get(name) : Resources.Load<Texture2D>("SunfallUI/"+name);
-            image.raycastTarget=false;
-            if ((fit||cover) && image.texture)
+            image.texture = artwork ? artwork.Get(name) : Resources.Load<Texture2D>("SunfallUI/" + name);
+            image.raycastTarget = false;
+            if ((fit || cover) && image.texture)
             {
-                var aspect=view.gameObject.AddComponent<AspectRatioFitter>();
-                aspect.aspectMode=cover?AspectRatioFitter.AspectMode.EnvelopeParent:AspectRatioFitter.AspectMode.FitInParent;
-                aspect.aspectRatio=(float)image.texture.width/image.texture.height;
+                var aspect = view.gameObject.AddComponent<AspectRatioFitter>();
+                aspect.aspectMode = cover ? AspectRatioFitter.AspectMode.EnvelopeParent : AspectRatioFitter.AspectMode.FitInParent;
+                aspect.aspectRatio = (float)image.texture.width / image.texture.height;
             }
             return image;
         }
-        Text Label(RectTransform parent,string value,float x,float y,float right,float top,int size,Color color,bool center=false)
+
+        Text Label(RectTransform parent, string value, float x, float y, float right, float top, int size, Color color, bool center = false)
         {
-            var label=Rect(parent,"Label",x,y,right,top).gameObject.AddComponent<Text>();
-            label.font=font; label.text=value; label.fontSize=size; label.color=color;
-            label.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
-            label.resizeTextForBestFit=true; label.resizeTextMinSize=12; label.resizeTextMaxSize=size;
-            label.raycastTarget=false;
+            var label = Rect(parent, "Label", x, y, right, top).gameObject.AddComponent<Text>();
+            label.font = font;
+            label.text = value;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 11;
+            label.resizeTextMaxSize = size;
+            label.raycastTarget = false;
             return label;
         }
-        void ButtonAt(RectTransform parent,string caption,float x,float y,float right,float top,UnityEngine.Events.UnityAction action)
+
+        Button ButtonAt(RectTransform parent, string caption, float x, float y, float right, float top, UnityEngine.Events.UnityAction action)
         {
-            var r=Box(parent,caption,x,y,right,top,Gold);
-            var button=r.gameObject.AddComponent<Button>();
-            button.targetGraphic=r.GetComponent<Image>();
+            var r = Box(parent, caption, x, y, right, top, Gold);
+            var button = r.gameObject.AddComponent<Button>();
+            button.targetGraphic = r.GetComponent<Image>();
             button.onClick.AddListener(action);
-            Label(r,caption,.04f,.05f,.96f,.95f,24,Ink,true);
+            Label(r, caption, .04f, .05f, .96f, .95f, 24, Ink, true);
+            return button;
+        }
+
+        Slider SliderAt(RectTransform parent, string name, float x, float y, float right, float top, float min, float max, float initial, UnityEngine.Events.UnityAction<float> onChanged)
+        {
+            var root = Rect(parent, name, x, y, right, top);
+            Box(root, "Background", 0f, .32f, 1f, .68f, new Color32(49, 33, 22, 190));
+
+            var fillArea = Rect(root, "Fill Area", .02f, .32f, .98f, .68f);
+            var fill = Box(fillArea, "Fill", 0f, 0f, 1f, 1f, Gold);
+
+            var handleArea = Rect(root, "Handle Slide Area", .02f, 0f, .98f, 1f);
+            var handle = Box(handleArea, "Handle", 0f, .1f, 0f, .9f, Pine);
+            handle.sizeDelta = new Vector2(24f, 0f);
+
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handle.GetComponent<Image>();
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = min;
+            slider.maxValue = max;
+            slider.SetValueWithoutNotify(Mathf.Clamp(initial, min, max));
+            slider.onValueChanged.AddListener(onChanged);
+            return slider;
         }
     }
 }

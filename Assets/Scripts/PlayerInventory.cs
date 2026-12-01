@@ -7,8 +7,7 @@ using UnityEngine.InputSystem;
 namespace SunfallHaven.Inventory
 {
     /// <summary>
-    /// Stores collected quest items (e.g. Machete, Flint, StoneGear) on the Player
-    /// and automatically saves/loads them via PlayerPrefs.
+    /// Stores collected quest items (e.g. Machete) on the Player and automatically saves/loads them via PlayerPrefs.
     /// </summary>
     public class PlayerInventory : MonoBehaviour
     {
@@ -21,6 +20,7 @@ namespace SunfallHaven.Inventory
         [SerializeField] private List<string> collectedItems = new List<string>();
 
         public event Action<string> OnItemAdded;
+        public event Action OnInventoryReset;
 
         public IReadOnlyList<string> Items => collectedItems;
 
@@ -86,6 +86,7 @@ namespace SunfallHaven.Inventory
         {
             collectedItems.Clear();
             GameSaveSystem.ClearAllSaves();
+            OnInventoryReset?.Invoke();
         }
     }
 }

@@ -444,6 +444,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 918ddcb1cec5f12468b4589b57e79c94, type: 3}
+--- !u!1 &43189658 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 1975744361}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &47011709
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1821,7 +1826,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 718337663}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &139536834 stripped
 Transform:
@@ -1837,6 +1845,11 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 6817100722343630812, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
   m_PrefabInstance: {fileID: 737820582}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &160091324 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1917278421}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &165959142
 PrefabInstance:
@@ -2244,6 +2257,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4917141034356146450, guid: 6c3b15153ca57ff4bb4e841e953d6753, type: 3}
   m_PrefabInstance: {fileID: 361459746}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &198303672 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8226583021573036743, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &198303676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198303672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &203752133
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2937,6 +2973,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0c35005dcf2296046bb0da86d6e10ac3, type: 3}
+--- !u!1 &238634031 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1662937340}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &242452610
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3149,6 +3190,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5705768583816283723, guid: c6804f589ecac0142ab3b0b79159a7dd, type: 3}
   m_PrefabInstance: {fileID: 250939653}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &251119030 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3955808756769843235, guid: 0af7958a0cdae2043b88741c48ab1657, type: 3}
+  m_PrefabInstance: {fileID: 2010160465}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &251119034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 251119030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 004184e9bfe77424f9d1310c7295460f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Core.JunglePortal
+  targetSceneName: Lighthouse
+  targetSpawnPointName: Lighthouse_StartPoint
+  requiredItemId: 
+  blockedMessage: 
+  enterPrompt: 
+  enterOnTouch: 1
+  requiredCutTreesCount: 6
+  incompleteTreesMessage: Cut the path trees first!
+--- !u!65 &251119035
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 251119030}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 0.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &257015914 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7802142949529278435, guid: 89d5decea2942ba469c64a67aedb023a, type: 3}
@@ -3625,6 +3712,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2795928530552761005, guid: 08a2d04021abb81418e129f8acdb9c45, type: 3}
   m_PrefabInstance: {fileID: 302592422}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &305565362 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4351668712575885418, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &305565366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 305565362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &305765508
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3906,7 +4016,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 841196543}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &316600841 stripped
 Transform:
@@ -4504,6 +4617,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2892575776908752837, guid: 9ada000fb384b4345bfb196e77d57983, type: 3}
   m_PrefabInstance: {fileID: 346014029}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &346766011 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1310254291}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &346952424
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4758,6 +4876,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4116312456677383783, guid: 37f0e9c2fe4280444bc89d9dea7e87bb, type: 3}
   m_PrefabInstance: {fileID: 352682510}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &357172769 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4980577816447883940, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &357172773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357172769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &357432679
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5149,7 +5290,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1768764528}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &375026580 stripped
 Transform:
@@ -5227,13 +5371,39 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 711621452}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &390352796 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 390352795}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &392046256 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8874538882346469342, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &392046260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392046256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &397047784
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5376,7 +5546,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 639496548}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &403970074 stripped
 Transform:
@@ -5542,7 +5715,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1548760963}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &424411100 stripped
 Transform:
@@ -5705,9 +5881,10 @@ GameObject:
   - component: {fileID: 435170703}
   - component: {fileID: 435170702}
   - component: {fileID: 435170705}
+  - component: {fileID: 435170706}
   m_Layer: 0
   m_Name: Camera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5830,6 +6007,28 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &435170706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 435170700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9466a6c699d0154bb875046ebf60ed1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.CameraControl.ThirdPersonCamera
+  target: {fileID: 1149423086}
+  targetOffset: {x: 0, y: 1.5, z: 0}
+  distance: 4.5
+  mouseSensitivity: 0.15
+  minPitch: -30
+  maxPitch: 65
+  collisionRadius: 0.25
+  collisionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1001 &449576976
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6345,6 +6544,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2892575776908752837, guid: 9ada000fb384b4345bfb196e77d57983, type: 3}
   m_PrefabInstance: {fileID: 483226824}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &487215875 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2859065688859138596, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &487215879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 487215875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &497453488
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6555,6 +6777,34 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 23a498030151d85499c92072fb460b47, type: 3}
+--- !u!1 &506051611 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1118645832}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &519357728 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5910434877619669788, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &519357732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519357728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &519676018
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8391,7 +8641,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1353854195}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &616030018 stripped
 Transform:
@@ -8618,7 +8871,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1424223020}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &632232399 stripped
 Transform:
@@ -8859,6 +9115,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2795291527932133025, guid: 2e8e2529a48521a4c9bd17e7278aa24b, type: 3}
   m_PrefabInstance: {fileID: 638141069}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &639496545 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 403970073}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &639496548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 639496545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &639778918
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8936,6 +9212,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4116312456677383783, guid: 37f0e9c2fe4280444bc89d9dea7e87bb, type: 3}
   m_PrefabInstance: {fileID: 639778918}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &640118528 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 2125650077}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &644043492
 PrefabInstance:
@@ -9135,13 +9416,39 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1264862803}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &647338650 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 647338649}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &648223676 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 853399009547952275, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &648223680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648223676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &661614081
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9973,6 +10280,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4917141034356146450, guid: 6c3b15153ca57ff4bb4e841e953d6753, type: 3}
   m_PrefabInstance: {fileID: 1636790967}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &711621449 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 390352795}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &711621452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711621449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &717398464
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10044,7 +10369,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 832272747}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &717398465 stripped
 Transform:
@@ -10129,6 +10457,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 101119087140349829, guid: 716dcdc314221fc46830be5839941d44, type: 3}
   m_PrefabInstance: {fileID: 718024384}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &718337660 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 139536833}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &718337663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718337660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &721403443
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10454,7 +10802,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1845723611}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &735511995 stripped
 Transform:
@@ -10527,6 +10878,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
+--- !u!1 &739569104 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1094827476}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &740174327
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10592,6 +10948,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1428793924875903967, guid: 71d4b79bbf8c8a14d8db89d8e0291958, type: 3}
   m_PrefabInstance: {fileID: 985793249}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &745760945 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1047538311}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &750366217
 PrefabInstance:
@@ -11519,6 +11880,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6817100722343630812, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
   m_PrefabInstance: {fileID: 583710919}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &797483933 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7576496758440123015, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &797483937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797483933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &800498884
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12056,6 +12440,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b3af335c43feabd44b3aa04ad6e11194, type: 3}
+--- !u!1 &823604711 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 1492047045}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &826420866
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12256,6 +12645,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6c3b15153ca57ff4bb4e841e953d6753, type: 3}
+--- !u!1 &832272744 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 717398464}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &832272747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832272744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &837876471
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12327,7 +12736,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1525753429}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &837876472 stripped
 Transform:
@@ -12339,6 +12751,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4116312456677383783, guid: 37f0e9c2fe4280444bc89d9dea7e87bb, type: 3}
   m_PrefabInstance: {fileID: 1461355829}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &841196540 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 316600840}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &841196543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 841196540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &841994885
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12847,6 +13277,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4711134804903820465, guid: 318da81c17270bd48b8ede5c0c5514d7, type: 3}
   m_PrefabInstance: {fileID: 867441752}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &869100735 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3460366378778757792, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &869100739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869100735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!4 &883454667 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4917141034356146450, guid: 6c3b15153ca57ff4bb4e841e953d6753, type: 3}
@@ -13060,6 +13513,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 903224838}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &905198803 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2129624237638815558, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &905198807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 905198803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &906342945
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13619,7 +14095,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1599015766}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &935988831 stripped
 Transform:
@@ -13874,6 +14353,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
+--- !u!1 &975507268 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 1904556024}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &977651351
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14425,6 +14909,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6291181147464600764, guid: 13e5d74789cd0c94e8e830cb7c79609c, type: 3}
   m_PrefabInstance: {fileID: 1003571319}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1012994999 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1922274844}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1014907767
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14618,6 +15107,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 71d4b79bbf8c8a14d8db89d8e0291958, type: 3}
+--- !u!1 &1022494566 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6052767593530658115, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
+  m_PrefabInstance: {fileID: 1358721177}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1025361494
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14811,6 +15305,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7320611213898137163, guid: 23a498030151d85499c92072fb460b47, type: 3}
   m_PrefabInstance: {fileID: 1031136976}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1032851055 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1777299617}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1042230437 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3784546449989989795, guid: 8b8399060e12ae14d991ab34b135866b, type: 3}
@@ -14887,13 +15386,54 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1047538315}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1047538312 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1047538311}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1047538315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 745760945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
+--- !u!1 &1048361095 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5343725852586172752, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1048361099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1048361095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1049914178
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15247,6 +15787,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 8605011261700001452, guid: 21de1291d9652ca4b803fccabea53b01, type: 3}
   m_PrefabInstance: {fileID: 1061741550}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1062005733 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 2131257882}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1063128209
 PrefabInstance:
@@ -15966,7 +16511,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1266276061}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1092533474 stripped
 Transform:
@@ -16054,12 +16602,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1094827480}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1094827477 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1094827476}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1094827480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 739569104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
+--- !u!1 &1095011672 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1403352026}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1098067465 stripped
 Transform:
@@ -16208,18 +16779,59 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1118645836}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1118645833 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1118645832}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1118645836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506051611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1125169997 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9217236223174148236, guid: f1ad634f565abb144aaf0ae00b659d14, type: 3}
   m_PrefabInstance: {fileID: 759622772}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1128710820 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2288563005104636975, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1128710824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128710820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1133160106
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16496,6 +17108,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2941448308948937236, guid: 7f6617b6b75724c4c805c70f75a597e4, type: 3}
   m_PrefabInstance: {fileID: 1138961307}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1142723114 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6523471548357466597, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1142723118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142723114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1142951973
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16795,6 +17430,76 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4768785777608703860, guid: 416c8a4e0a7ab574691e9e6eb8a51f9f, type: 3}
   m_PrefabInstance: {fileID: 1148901137}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1149423085
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3863836493052235537, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_Name
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3251.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 63.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 151
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926140410753278346, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: fallThresholdY
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926140410753278346, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: defaultSpawnPointName
+      value: JungleStart
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+--- !u!4 &1149423086 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5034226148624191456, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+  m_PrefabInstance: {fileID: 1149423085}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1152158005
 PrefabInstance:
@@ -17133,7 +17838,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1687299361}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1180619651 stripped
 Transform:
@@ -17267,6 +17975,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 89d5decea2942ba469c64a67aedb023a, type: 3}
+--- !u!1 &1202370808 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 201831883680656584, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
+  m_PrefabInstance: {fileID: 201831882092503080}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1202600955 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 744078071538683342, guid: 258bbe2c571bb1948b9673732e6400b5, type: 3}
@@ -17832,7 +18545,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1587846528}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1256802001 stripped
 Transform:
@@ -17900,6 +18616,46 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 93af4029ae40c8f4f823456ec30ed028, type: 3}
+--- !u!1 &1264862800 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 647338649}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1264862803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1264862800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
+--- !u!1 &1266276058 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1092533473}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1266276061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266276058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1270437871
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17971,7 +18727,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1377083384}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &1270437872 stripped
 Transform:
@@ -18271,6 +19030,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6817100722343630812, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
   m_PrefabInstance: {fileID: 1014907767}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1294577433 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 248223953733816540, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1294577437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1294577433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!4 &1295643425 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1428793924875903967, guid: 71d4b79bbf8c8a14d8db89d8e0291958, type: 3}
@@ -18362,13 +19144,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1310254295}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1310254292 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1310254291}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1310254295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346766011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &1310262078
 GameObject:
   m_ObjectHideFlags: 0
@@ -18697,7 +19497,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1327198137
 Transform:
   m_ObjectHideFlags: 0
@@ -18734,6 +19534,29 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 80.54204, y: 61.770638, z: 83.19905}
   m_Center: {x: 12.9045105, y: -10.848194, z: 32.81949}
+--- !u!1 &1332163684 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2812182258772162005, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1332163688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332163684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1338603776
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18939,6 +19762,49 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4185175539704263596, guid: e7a9ddbc04e5f4f4790d73f354b01e28, type: 3}
   m_PrefabInstance: {fileID: 1352981747}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1353854192 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 616030017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1353854195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1353854192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
+--- !u!1 &1355762971 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7411759767766339113, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1355762975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355762971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1358721177
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18956,12 +19822,16 @@ PrefabInstance:
       value: 45
       objectReference: {fileID: 0}
     - target: {fileID: 6391752059834882041, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.4865
+      objectReference: {fileID: 0}
+    - target: {fileID: 6391752059834882041, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.004883
       objectReference: {fileID: 0}
     - target: {fileID: 6391752059834882041, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.98109436
+      value: 0.67355
       objectReference: {fileID: 0}
     - target: {fileID: 6391752059834882041, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
       propertyPath: m_LocalPosition.z
@@ -18998,13 +19868,38 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6052767593530658115, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1358721179}
   m_SourcePrefab: {fileID: 100100000, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
 --- !u!4 &1358721178 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6391752059834882041, guid: f7383ef73e91b3944bd2fa891ffe9910, type: 3}
   m_PrefabInstance: {fileID: 1358721177}
   m_PrefabAsset: {fileID: 0}
+--- !u!64 &1358721179
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1022494566}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 674340280032488212, guid: ad97ac03bfbaf0a4c81391ea23983704, type: 3}
 --- !u!1001 &1361527366
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19142,6 +20037,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1594306659009466768, guid: 93af4029ae40c8f4f823456ec30ed028, type: 3}
   m_PrefabInstance: {fileID: 236026386}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1366039782 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3633346333105234630, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1366039786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1366039782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1367549299
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19357,6 +20275,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6172602165027889909, guid: 6f6a079d8cb32c84c9eeead6423b2d70, type: 3}
   m_PrefabInstance: {fileID: 1375391961}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1377083381 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 1270437871}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1377083384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377083381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &1379924641
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19926,13 +20862,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1403352030}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1403352027 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1403352026}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1403352030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1095011672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1409675358 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9217236223174148236, guid: f1ad634f565abb144aaf0ae00b659d14, type: 3}
@@ -20138,6 +21092,47 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 258bbe2c571bb1948b9673732e6400b5, type: 3}
+--- !u!1 &1424223017 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 632232398}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1424223020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424223017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
+--- !u!1 &1436333546 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4937104733921755201, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1436333550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436333546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1440511130
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20351,7 +21346,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1993191348}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1458465765 stripped
 Transform:
@@ -20668,6 +21666,29 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 89d5decea2942ba469c64a67aedb023a, type: 3}
+--- !u!1 &1487783986 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1125639819741618249, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1487783990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1487783986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1490313351
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20817,13 +21838,52 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1492047049}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &1492047046 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 1492047045}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1492047049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823604711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
+--- !u!1 &1497568990 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2585924407576788312, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1497568994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497568990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1501183868
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21110,6 +22170,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1428793924875903967, guid: 71d4b79bbf8c8a14d8db89d8e0291958, type: 3}
   m_PrefabInstance: {fileID: 312752337}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1525753426 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 837876471}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1525753429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525753426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1528890899 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7644457371120138293, guid: 918ddcb1cec5f12468b4589b57e79c94, type: 3}
@@ -21374,6 +22454,47 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2ac4d1d71c154e445bc5223b2865a12e, type: 3}
+--- !u!1 &1548760960 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 424411099}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1548760963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1548760960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
+--- !u!1 &1551680799 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6243916794673007314, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1551680803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551680799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
 --- !u!1001 &1553418516
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21506,6 +22627,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7320611213898137163, guid: 23a498030151d85499c92072fb460b47, type: 3}
   m_PrefabInstance: {fileID: 95284160}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1587846525 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1256802000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1587846528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1587846525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1588515891
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21650,6 +22791,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1370904237008210381, guid: 8196950d48867d44da420315902282c0, type: 3}
   m_PrefabInstance: {fileID: 1592960588}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1593665822 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1721528440}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1594034304
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21711,6 +22857,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 258bbe2c571bb1948b9673732e6400b5, type: 3}
+--- !u!1 &1599015763 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 935988830}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1599015766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599015763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1599321741
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22920,12 +24086,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1662937344}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1662937341 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1662937340}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1662937344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238634031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
+--- !u!1 &1663445115 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 1709174637}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1665244945
 PrefabInstance:
@@ -23537,6 +24726,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5697849409485624200, guid: d8796606d7bb8d34ea87254c997016bd, type: 3}
   m_PrefabInstance: {fileID: 1686133369}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1687299358 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1180619650}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1687299361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687299358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1687747395 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6817100722343630812, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
@@ -23901,13 +25110,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1709174641}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &1709174638 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 1709174637}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1709174641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1663445115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &1709410399
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24299,13 +25524,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1721528444}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1721528441 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1721528440}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1721528444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593665822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1723136114 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6817100722343630812, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
@@ -24592,6 +25835,39 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 201831883680656588, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
   m_PrefabInstance: {fileID: 201831882092503080}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1734003943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1202370808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f331e57548b4be949b3a667c547a0ef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Respawn.HazardZone
+--- !u!65 &1734003944
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1202370808}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: -0.00000023841858, y: 0, z: 0}
 --- !u!1001 &1734794825
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25015,6 +26291,47 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4116312456677383783, guid: 37f0e9c2fe4280444bc89d9dea7e87bb, type: 3}
   m_PrefabInstance: {fileID: 99517887}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1768229837 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7217017614498882813, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1768229841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1768229837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
+--- !u!1 &1768764525 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 375026579}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1768764528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1768764525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!4 &1769370404 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4324043994848735839, guid: 2ac7d000ec75dc2408ef836c5df9f78c, type: 3}
@@ -25352,13 +26669,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1777299621}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1777299618 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1777299617}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1777299621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1032851055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1777917499
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26319,6 +27654,24 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1845723608 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+  m_PrefabInstance: {fileID: 735511994}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1845723611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845723608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &1846325565
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27204,7 +28557,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2122312302}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1887675104 stripped
 Transform:
@@ -27568,13 +28924,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1904556028}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &1904556025 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 1904556024}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1904556028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 975507268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &1915223243
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27707,13 +29079,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1917278425}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1917278422 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1917278421}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1917278425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160091324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1917983013
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27941,13 +29331,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1922274848}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &1922274845 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 1922274844}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1922274848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1012994999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1927520596
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29052,13 +30460,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1975744365}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &1975744362 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 1975744361}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1975744365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43189658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &1977704397
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29186,6 +30610,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2ac4d1d71c154e445bc5223b2865a12e, type: 3}
+--- !u!1 &1993191345 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1458465764}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1993191348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1993191345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &2001320127
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29402,7 +30846,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3955808756769843235, guid: 0af7958a0cdae2043b88741c48ab1657, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 251119035}
+    - targetCorrespondingSourceObject: {fileID: 3955808756769843235, guid: 0af7958a0cdae2043b88741c48ab1657, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 251119034}
   m_SourcePrefab: {fileID: 100100000, guid: 0af7958a0cdae2043b88741c48ab1657, type: 3}
 --- !u!4 &2010485631 stripped
 Transform:
@@ -31021,6 +32471,49 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4324043994848735839, guid: 2ac7d000ec75dc2408ef836c5df9f78c, type: 3}
   m_PrefabInstance: {fileID: 2107790894}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2120580844 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3780424270857845700, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+  m_PrefabInstance: {fileID: 3270593014679418709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2120580848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120580844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88375a087e94f5843a6c243101ee8299, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.CuttableTree
+  requiredItemId: Machete
+  cutPrompt: Press E to cut
+  missingItemPrompt: Need Machete to cut
+  countsTowardPortalGoal: 1
+  fallBeforeHide: 1
+  fallDuration: 0.35
+--- !u!1 &2122312299 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+  m_PrefabInstance: {fileID: 1887675103}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2122312302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2122312299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &2122588383 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4917141034356146450, guid: 6c3b15153ca57ff4bb4e841e953d6753, type: 3}
@@ -31097,13 +32590,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2450746074817517615, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2125650081}
   m_SourcePrefab: {fileID: 100100000, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
 --- !u!4 &2125650078 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2974940083928302229, guid: 1b8a004fb181fc94f86d60699141bc27, type: 3}
   m_PrefabInstance: {fileID: 2125650077}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2125650081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640118528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d70b3c76685b1145993a1e0e919815c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.DeadlyWhiteTree
+  deathRadius: 15
+  maxHeightDifference: 4.5
+  centerOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &2131257882
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31175,13 +32686,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5078119537439199995, guid: d643271de45d49e47b8f9973a006f418, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2131257886}
   m_SourcePrefab: {fileID: 100100000, guid: d643271de45d49e47b8f9973a006f418, type: 3}
 --- !u!4 &2131257883 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5562731127685810241, guid: d643271de45d49e47b8f9973a006f418, type: 3}
   m_PrefabInstance: {fileID: 2131257882}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2131257886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062005733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
+  promptText: Press E to cut
 --- !u!1001 &2133660866
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31343,6 +32870,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Water
       objectReference: {fileID: 0}
+    - target: {fileID: 201831883680656584, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
+      propertyPath: m_TagString
+      value: Hazard
+      objectReference: {fileID: 0}
     - target: {fileID: 201831883680656586, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
       propertyPath: m_LightProbeUsage
       value: 1
@@ -31402,7 +32933,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 201831883680656584, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1734003944}
+    - targetCorrespondingSourceObject: {fileID: 201831883680656584, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1734003943}
   m_SourcePrefab: {fileID: 100100000, guid: dd94ddbb0a4853c428d6823be426b513, type: 3}
 --- !u!1001 &3270593014679418709
 PrefabInstance:
@@ -31520,7 +33057,76 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8577446132544821732, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1327198137}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 248223953733816540, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1294577437}
+    - targetCorrespondingSourceObject: {fileID: 4937104733921755201, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1436333550}
+    - targetCorrespondingSourceObject: {fileID: 5910434877619669788, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 519357732}
+    - targetCorrespondingSourceObject: {fileID: 7217017614498882813, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1768229841}
+    - targetCorrespondingSourceObject: {fileID: 4351668712575885418, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 305565366}
+    - targetCorrespondingSourceObject: {fileID: 3460366378778757792, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 869100739}
+    - targetCorrespondingSourceObject: {fileID: 3780424270857845700, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2120580848}
+    - targetCorrespondingSourceObject: {fileID: 6523471548357466597, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1142723118}
+    - targetCorrespondingSourceObject: {fileID: 1125639819741618249, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1487783990}
+    - targetCorrespondingSourceObject: {fileID: 5343725852586172752, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1048361099}
+    - targetCorrespondingSourceObject: {fileID: 2288563005104636975, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1128710824}
+    - targetCorrespondingSourceObject: {fileID: 2859065688859138596, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 487215879}
+    - targetCorrespondingSourceObject: {fileID: 7411759767766339113, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1355762975}
+    - targetCorrespondingSourceObject: {fileID: 4980577816447883940, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 357172773}
+    - targetCorrespondingSourceObject: {fileID: 6243916794673007314, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1551680803}
+    - targetCorrespondingSourceObject: {fileID: 853399009547952275, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 648223680}
+    - targetCorrespondingSourceObject: {fileID: 8874538882346469342, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 392046260}
+    - targetCorrespondingSourceObject: {fileID: 3633346333105234630, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1366039786}
+    - targetCorrespondingSourceObject: {fileID: 2129624237638815558, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 905198807}
+    - targetCorrespondingSourceObject: {fileID: 8226583021573036743, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 198303676}
+    - targetCorrespondingSourceObject: {fileID: 7576496758440123015, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 797483937}
+    - targetCorrespondingSourceObject: {fileID: 2585924407576788312, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1497568994}
+    - targetCorrespondingSourceObject: {fileID: 2812182258772162005, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1332163688}
   m_SourcePrefab: {fileID: 100100000, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
 --- !u!1001 &3934511245877766096
 PrefabInstance:
@@ -31621,6 +33227,7 @@ SceneRoots:
   - {fileID: 219810864}
   - {fileID: 823079214}
   - {fileID: 611643730}
+  - {fileID: 1149423085}
   - {fileID: 242452610}
   - {fileID: 681955456}
   - {fileID: 841994885}

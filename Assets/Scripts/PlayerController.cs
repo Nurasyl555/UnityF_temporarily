@@ -4,20 +4,25 @@ using UnityEngine.InputSystem;
 namespace SunfallHaven.Player
 {
     /// <summary>
-    /// Third-person character controller using Unity's new Input System (WASD + Shift + Space).
-    /// Moves relative to the active camera and optionally drives Animator parameters if present.
+    /// Third-person character controller with smooth acceleration/deceleration,
+    /// responsive coyote-time jumping, and support for disappearing platforms.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
     {
         [Header("Movement")]
-        [SerializeField] private float walkSpeed = 5f;
-        [SerializeField] private float sprintSpeed = 8f;
-        [SerializeField] private float rotationSmoothTime = 0.1f;
+        [SerializeField] private float walkSpeed = 5.5f;
+        [SerializeField] private float sprintSpeed = 8.5f;
+        [SerializeField] private float groundAcceleration = 26f;
+        [SerializeField] private float groundDeceleration = 32f;
+        [SerializeField] private float airAcceleration = 12f;
+        [SerializeField] private float rotationSmoothTime = 0.12f;
 
         [Header("Jump & Gravity")]
-        [SerializeField] private float jumpHeight = 1.5f;
-        [SerializeField] private float gravity = -20f;
+        [SerializeField] private float jumpHeight = 1.7f;
+        [SerializeField] private float gravity = -22f;
+        [SerializeField] private float coyoteTime = 0.12f;
+        [SerializeField] private float jumpBufferTime = 0.12f;
 
         [Header("References")]
         [Tooltip("Leave empty to automatically use Camera.main")]
@@ -25,8 +30,11 @@ namespace SunfallHaven.Player
 
         private CharacterController controller;
         private Animator animator;
+        private Vector3 currentHorizontalVelocity;
         private float verticalVelocity;
         private float turnSmoothVelocity;
+        private float lastGroundedTime = -10f;
+        private float lastJumpPressedTime = -10f;
 
         private bool hasBlendParam;
         private bool hasSpeedParam;
@@ -56,8 +64,21 @@ namespace SunfallHaven.Player
             verticalVelocity = -2f;
         }
 
+        public void ResetVelocity()
+        {
+            currentHorizontalVelocity = Vector3.zero;
+            verticalVelocity = -2f;
+            lastGroundedTime = -10f;
+            lastJumpPressedTime = -10f;
+        }
+
         private void Update()
         {
+            if (Time.timeScale <= 0f)
+            {
+                return;
+            }
+
             if (cameraTransform == null && Camera.main != null)
             {
                 cameraTransform = Camera.main.transform;
@@ -69,11 +90,20 @@ namespace SunfallHaven.Player
                 return;
             }
 
+            if (controller.isGrounded)
+            {
+                lastGroundedTime = Time.time;
+            }
+
+            if (keyboard.spaceKey.wasPressedThisFrame)
+            {
+                lastJumpPressedTime = Time.time;
+            }
+
             Vector2 moveInput = ReadMoveInput(keyboard);
             bool isSprinting = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
-            bool jumpPressed = keyboard.spaceKey.wasPressedThisFrame;
 
-            HandleGravityAndJump(jumpPressed);
+            HandleGravityAndJump();
             float currentHorizontalSpeed = HandleMovement(moveInput, isSprinting);
             UpdateAnimator(currentHorizontalSpeed);
         }
@@ -92,17 +122,23 @@ namespace SunfallHaven.Player
             return input.sqrMagnitude > 1f ? input.normalized : input;
         }
 
-        private void HandleGravityAndJump(bool jumpPressed)
+        private void HandleGravityAndJump()
         {
             if (controller.isGrounded && verticalVelocity < 0f)
             {
                 verticalVelocity = -2f;
             }
 
-            if (controller.isGrounded && jumpPressed)
+            bool canCoyoteJump = (Time.time - lastGroundedTime) <= coyoteTime;
+            bool hasBufferedJump = (Time.time - lastJumpPressedTime) <= jumpBufferTime;
+
+            if (canCoyoteJump && hasBufferedJump)
             {
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                if (hasJumpParam)
+                lastGroundedTime = -10f;
+                lastJumpPressedTime = -10f;
+
+                if (hasJumpParam && animator != null)
                 {
                     animator.SetTrigger(JumpHash);
                 }
@@ -113,8 +149,7 @@ namespace SunfallHaven.Player
 
         private float HandleMovement(Vector2 moveInput, bool isSprinting)
         {
-            Vector3 horizontalMove = Vector3.zero;
-            float speed = 0f;
+            Vector3 desiredVelocity = Vector3.zero;
 
             if (moveInput.sqrMagnitude >= 0.01f)
             {
@@ -133,13 +168,42 @@ namespace SunfallHaven.Player
                 transform.rotation = Quaternion.Euler(0f, angle, 0f);
 
                 Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
-                speed = isSprinting ? sprintSpeed : walkSpeed;
-                horizontalMove = moveDir.normalized * speed;
+                float targetSpeed = isSprinting ? sprintSpeed : walkSpeed;
+                desiredVelocity = moveDir.normalized * targetSpeed;
             }
 
-            Vector3 velocity = horizontalMove + Vector3.up * verticalVelocity;
+            float accelRate;
+            if (controller.isGrounded)
+            {
+                accelRate = desiredVelocity.sqrMagnitude > 0.01f ? groundAcceleration : groundDeceleration;
+            }
+            else
+            {
+                accelRate = desiredVelocity.sqrMagnitude > 0.01f ? airAcceleration : airAcceleration * 0.5f;
+            }
+
+            currentHorizontalVelocity = Vector3.MoveTowards(
+                currentHorizontalVelocity,
+                desiredVelocity,
+                accelRate * Time.deltaTime
+            );
+
+            Vector3 velocity = currentHorizontalVelocity + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
-            return speed;
+
+            return currentHorizontalVelocity.magnitude;
+        }
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.normal.y > 0.5f)
+            {
+                var platform = hit.collider.GetComponentInParent<SunfallHaven.Environment.DisappearingPlatform>();
+                if (platform != null)
+                {
+                    platform.NotifyPlayerStepped();
+                }
+            }
         }
 
         private void UpdateAnimator(float speed)

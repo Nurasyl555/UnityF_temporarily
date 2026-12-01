@@ -24,6 +24,11 @@ namespace SunfallHaven.Interaction
         public IInteractable CurrentInteractable { get; private set; }
         public string CurrentPrompt { get; private set; } = string.Empty;
 
+        public void SetDebugPromptEnabled(bool enabled)
+        {
+            showDebugPrompt = enabled;
+        }
+
         private readonly Collider[] hitBuffer = new Collider[24];
         private GUIStyle promptStyle;
 

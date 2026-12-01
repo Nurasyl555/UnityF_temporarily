@@ -36,6 +36,12 @@ namespace SunfallHaven.Core
             Time.timeScale = 1f;
             if (pausePanel != null) pausePanel.SetActive(false);
             if (victoryPanel != null) victoryPanel.SetActive(false);
+
+            string activeScene = SceneManager.GetActiveScene().name;
+            if (activeScene == "Beach" || activeScene == "Jungle_Work" || activeScene == "Lighthouse")
+            {
+                GameSaveSystem.SaveLastScene(activeScene);
+            }
         }
 
         private void Update()
@@ -147,7 +153,7 @@ namespace SunfallHaven.Core
 
             if (IsVictory && victoryPanel == null)
             {
-                DrawCenteredBanner("VICTORY! TREASURE FOUND!", new Color(1f, 0.85f, 0.3f));
+                DrawCenteredBanner("YOU FOUND THE TREASURE!", new Color(1f, 0.85f, 0.3f));
             }
             else if (IsPaused && pausePanel == null)
             {

@@ -1,17 +1,21 @@
 using System;
 using SunfallHaven.Player;
+using SunfallHaven.Saving;
 using UnityEngine;
 
 namespace SunfallHaven.Respawn
 {
     /// <summary>
     /// Tracks the latest safe checkpoint and instantly respawns the Player on Hazard contact or falling out of bounds.
-    /// Uses direct Physics overlap checks so CharacterController never misses trigger hazards without a Rigidbody.
+    /// Also supports snapping to a named spawn point (e.g. JungleStart, Lighthouse_StartPoint) on scene start.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerRespawn : MonoBehaviour
     {
-        [Header("Safety & Detection")]
+        [Header("Spawn & Safety")]
+        [Tooltip("Optional fallback spawn point GameObject name in this scene (e.g. JungleStart or Lighthouse_StartPoint)")]
+        [SerializeField] private string defaultSpawnPointName = "";
+        [SerializeField] private bool allowHazardDeath = true;
         [SerializeField] private float fallThresholdY = -15f;
         [SerializeField] private float respawnCooldown = 0.35f;
         [SerializeField] private LayerMask hazardLayers = ~0;
@@ -19,8 +23,16 @@ namespace SunfallHaven.Respawn
         [Header("Debug UI")]
         [SerializeField] private bool showDebugRespawnBanner = true;
 
+        public static event Action OnAnyPlayerRespawned;
+        public static event Action OnAnyRespawnBannerRequested;
+
         public event Action<Vector3> OnCheckpointUpdated;
         public event Action OnPlayerRespawned;
+
+        public void SetDebugBannerEnabled(bool enabled)
+        {
+            showDebugRespawnBanner = enabled;
+        }
 
         private CharacterController controller;
         private PlayerController playerController;
@@ -39,6 +51,25 @@ namespace SunfallHaven.Respawn
 
         private void Start()
         {
+            string spawnName = GameSaveSystem.ConsumePendingSpawnPoint();
+            if (string.IsNullOrWhiteSpace(spawnName))
+            {
+                spawnName = defaultSpawnPointName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(spawnName))
+            {
+                GameObject spawnObj = GameObject.Find(spawnName.Trim());
+                if (spawnObj != null)
+                {
+                    Quaternion uprightRot = Quaternion.Euler(0f, spawnObj.transform.eulerAngles.y, 0f);
+                    controller.enabled = false;
+                    transform.SetPositionAndRotation(spawnObj.transform.position, uprightRot);
+                    Physics.SyncTransforms();
+                    controller.enabled = true;
+                }
+            }
+
             checkpointPosition = transform.position;
             checkpointRotation = transform.rotation;
         }
@@ -55,9 +86,15 @@ namespace SunfallHaven.Respawn
                 return;
             }
 
-            if (transform.position.y < fallThresholdY || IsTouchingHazard())
+            if (transform.position.y < fallThresholdY)
             {
-                Respawn();
+                Respawn(showBanner: allowHazardDeath);
+                return;
+            }
+
+            if (allowHazardDeath && IsTouchingHazard())
+            {
+                Respawn(showBanner: true);
             }
         }
 
@@ -70,6 +107,11 @@ namespace SunfallHaven.Respawn
         }
 
         public void Respawn()
+        {
+            Respawn(showBanner: allowHazardDeath);
+        }
+
+        private void Respawn(bool showBanner)
         {
             if (Time.time - lastRespawnTime < respawnCooldown)
             {
@@ -85,12 +127,24 @@ namespace SunfallHaven.Respawn
 
             if (playerController != null)
             {
-                playerController.ResetVerticalVelocity();
+                playerController.ResetVelocity();
             }
 
-            respawnBannerTimer = 1.5f;
+            if (showBanner)
+            {
+                if (OnAnyRespawnBannerRequested != null)
+                {
+                    OnAnyRespawnBannerRequested.Invoke();
+                }
+                else
+                {
+                    respawnBannerTimer = 1.5f;
+                }
+            }
+
             Debug.Log($"[Respawn] Player returned to {checkpointPosition}");
             OnPlayerRespawned?.Invoke();
+            OnAnyPlayerRespawned?.Invoke();
         }
 
         private bool IsTouchingHazard()
@@ -131,6 +185,11 @@ namespace SunfallHaven.Respawn
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
+            if (!allowHazardDeath)
+            {
+                return;
+            }
+
             if (hit.collider.CompareTag("Hazard") || hit.collider.GetComponentInParent<HazardZone>() != null)
             {
                 Respawn();

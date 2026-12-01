@@ -5,13 +5,18 @@ using UnityEngine;
 namespace SunfallHaven.Saving
 {
     /// <summary>
-    /// Saves and loads collected quest items and opened passages using PlayerPrefs.
+    /// Saves and loads collected quest items, opened passages, last unlocked scene, and settings via PlayerPrefs.
     /// </summary>
     public static class GameSaveSystem
     {
         private const string ItemsKey = "Sunfall_CollectedItems";
         private const string PassageKeyPrefix = "Sunfall_Passage_";
         private const string SavedPassagesListKey = "Sunfall_SavedPassageIds";
+        private const string LastSceneKey = "Sunfall_LastScene";
+        private const string VolumeKey = "Sunfall_Volume";
+        private const string SensitivityKey = "Sunfall_MouseSensitivity";
+
+        private static string pendingSpawnPointName = string.Empty;
 
         public static void SaveItems(IEnumerable<string> items)
         {
@@ -72,9 +77,62 @@ namespace SunfallHaven.Saving
             return PlayerPrefs.GetInt(PassageKeyPrefix + passageId.Trim(), 0) == 1;
         }
 
+        public static void SaveLastScene(string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName))
+            {
+                return;
+            }
+
+            PlayerPrefs.SetString(LastSceneKey, sceneName.Trim());
+            PlayerPrefs.Save();
+        }
+
+        public static string LoadLastScene(string defaultScene = "Beach")
+        {
+            string saved = PlayerPrefs.GetString(LastSceneKey, string.Empty);
+            return string.IsNullOrWhiteSpace(saved) ? defaultScene : saved;
+        }
+
+        public static bool HasSavedProgress()
+        {
+            return PlayerPrefs.HasKey(LastSceneKey) || !string.IsNullOrEmpty(PlayerPrefs.GetString(ItemsKey, string.Empty));
+        }
+
+        public static void SetPendingSpawnPoint(string objectName)
+        {
+            pendingSpawnPointName = string.IsNullOrWhiteSpace(objectName) ? string.Empty : objectName.Trim();
+        }
+
+        public static string ConsumePendingSpawnPoint()
+        {
+            string value = pendingSpawnPointName;
+            pendingSpawnPointName = string.Empty;
+            return value;
+        }
+
+        public static void SaveSettings(float volume, float mouseSensitivity)
+        {
+            PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(volume));
+            PlayerPrefs.SetFloat(SensitivityKey, Mathf.Clamp(mouseSensitivity, 0.02f, 1.0f));
+            PlayerPrefs.Save();
+        }
+
+        public static float LoadVolume(float defaultVolume = 1f)
+        {
+            return PlayerPrefs.GetFloat(VolumeKey, defaultVolume);
+        }
+
+        public static float LoadMouseSensitivity(float defaultSensitivity = 0.15f)
+        {
+            return PlayerPrefs.GetFloat(SensitivityKey, defaultSensitivity);
+        }
+
         public static void ClearAllSaves()
         {
             PlayerPrefs.DeleteKey(ItemsKey);
+            PlayerPrefs.DeleteKey(LastSceneKey);
+            pendingSpawnPointName = string.Empty;
 
             foreach (string id in LoadTrackedPassageIds())
             {

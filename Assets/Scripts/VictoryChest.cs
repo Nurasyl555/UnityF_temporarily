@@ -5,13 +5,16 @@ using UnityEngine;
 namespace SunfallHaven.Interaction
 {
     /// <summary>
-    /// Final Lighthouse treasure chest/mechanism. Pressing E triggers victory when requirements are met.
+    /// Final Lighthouse treasure chest. Cannot be opened until LighthouseBeacon is activated.
+    /// Pressing E after activation triggers the Victory screen.
     /// </summary>
     public class VictoryChest : MonoBehaviour, IInteractable
     {
         [Header("Victory Settings")]
-        [SerializeField] private string actionLabel = "Open Treasure";
-        [Tooltip("Optional item needed (e.g. StoneGear, or leave empty if gate already required StoneGear)")]
+        [SerializeField] private string openPrompt = "Press E to open treasure";
+        [SerializeField] private string lockedByLighthousePrompt = "Activate the Lighthouse first!";
+        [SerializeField] private LighthouseBeacon requiredLighthouse;
+        [Tooltip("Optional item needed (leave empty if only Lighthouse activation is required)")]
         [SerializeField] private string requiredItemId = "";
         [SerializeField] private GameFlowManager gameFlowManager;
 
@@ -23,6 +26,11 @@ namespace SunfallHaven.Interaction
             {
                 gameFlowManager = FindFirstObjectByType<GameFlowManager>();
             }
+
+            if (requiredLighthouse == null)
+            {
+                requiredLighthouse = FindFirstObjectByType<LighthouseBeacon>();
+            }
         }
 
         public string GetInteractionPrompt(GameObject interactor)
@@ -32,17 +40,22 @@ namespace SunfallHaven.Interaction
                 return string.Empty;
             }
 
-            if (HasRequiredItem(interactor))
+            if (!IsLighthouseActivated())
             {
-                return $"[E] {actionLabel}";
+                return lockedByLighthousePrompt;
             }
 
-            return $"Need {requiredItemId} to {actionLabel}";
+            if (!HasRequiredItem(interactor))
+            {
+                return $"Need {requiredItemId} to open treasure";
+            }
+
+            return openPrompt;
         }
 
         public bool CanInteract(GameObject interactor)
         {
-            return !claimed && HasRequiredItem(interactor);
+            return !claimed && IsLighthouseActivated() && HasRequiredItem(interactor);
         }
 
         public void Interact(GameObject interactor)
@@ -64,8 +77,18 @@ namespace SunfallHaven.Interaction
             }
             else
             {
-                Debug.Log("[VictoryChest] Treasure claimed! Add a GameFlowManager to the scene to display Victory UI.");
+                Debug.Log("[VictoryChest] YOU FOUND THE TREASURE! Add a GameFlowManager to display Victory UI.");
             }
+        }
+
+        private bool IsLighthouseActivated()
+        {
+            if (requiredLighthouse == null)
+            {
+                requiredLighthouse = FindFirstObjectByType<LighthouseBeacon>();
+            }
+
+            return requiredLighthouse == null || requiredLighthouse.IsActivated;
         }
 
         private bool HasRequiredItem(GameObject interactor)
@@ -75,7 +98,7 @@ namespace SunfallHaven.Interaction
                 return true;
             }
 
-            PlayerInventory inventory = interactor.GetComponent<PlayerInventory>();
+            PlayerInventory inventory = interactor != null ? interactor.GetComponent<PlayerInventory>() : null;
             return inventory != null && inventory.HasItem(requiredItemId);
         }
     }
