@@ -19,8 +19,18 @@ namespace SunfallHaven.UI
         static readonly Color Pine = new Color32(21, 58, 53, 245);
         static readonly Color Gold = new Color32(251, 196, 92, 255);
 
-        RectTransform screen, book, settingsPanel, pause, victory, hud;
-        RectTransform promptBox, toastBox;
+        RectTransform screen;
+        [SerializeField] RectTransform title, book, pause, victory, hud;
+        [SerializeField] Text levelName;
+        [SerializeField] Button startButton, helpButton, backButton, resumeButton, restartButton, pauseMenuButton, replayButton, winMenuButton;
+        [SerializeField] RawImage machete;
+        [SerializeField] Text inventoryText;
+
+        RectTransform settingsPanel, promptBox, toastBox;
+        Text objectiveText, promptText, toastText;
+        Text volumeLabel, sensitivityLabel;
+        Slider volumeSlider, sensitivitySlider;
+
         GameFlowManager flow;
         PlayerInventory bag;
         PlayerInteraction interaction;
@@ -29,12 +39,8 @@ namespace SunfallHaven.UI
         JunglePortal junglePortal;
         LighthouseBeacon lighthouseBeacon;
 
-        RawImage machete;
-        Text inventoryText, objectiveText, promptText, toastText;
-        Text volumeLabel, sensitivityLabel;
-        Slider volumeSlider, sensitivitySlider;
         float toastTimer;
-        string levelName;
+        string activeSceneName;
         bool isMenu;
         Font font;
 
@@ -55,7 +61,10 @@ namespace SunfallHaven.UI
                 case "Beach":
                 case "Jungle_Work":
                 case "Lighthouse":
-                    new GameObject("Sunfall Interface").AddComponent<SunfallInterface>();
+                    if (FindFirstObjectByType<SunfallInterface>()) break;
+                    var layout = Resources.Load<SunfallInterface>("SunfallLayout");
+                    if (layout) Instantiate(layout);
+                    else new GameObject("Sunfall Interface").AddComponent<SunfallInterface>();
                     break;
             }
         }
@@ -65,31 +74,46 @@ namespace SunfallHaven.UI
             AudioListener.volume = GameSaveSystem.LoadVolume(1f);
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-            var canvas = new GameObject("Interface", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvas.transform.SetParent(transform, false);
-            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.GetComponent<Canvas>().sortingOrder = 100;
-
-            var scale = canvas.GetComponent<CanvasScaler>();
-            scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scale.referenceResolution = new Vector2(1440, 810);
-            scale.matchWidthOrHeight = 0.55f;
-            screen = (RectTransform)canvas.transform;
+            var existingCanvas = GetComponentInChildren<Canvas>(true);
+            if (existingCanvas != null)
+            {
+                screen = (RectTransform)existingCanvas.transform;
+            }
+            else
+            {
+                CreateCanvas();
+            }
 
             if (!FindFirstObjectByType<EventSystem>())
             {
                 new GameObject("Interface Input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
             }
 
-            levelName = SceneManager.GetActiveScene().name;
-            isMenu = levelName == "MainMenu";
+            activeSceneName = SceneManager.GetActiveScene().name;
+            isMenu = activeSceneName == "MainMenu";
+            bool loadedFromPrefab = title != null && hud != null;
+
+            if (loadedFromPrefab)
+            {
+                ShowPage(isMenu ? "Main menu" : "HUD");
+            }
+
             settingsPanel = BuildSettingsPanel();
 
             if (isMenu)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
-                BuildCover(false);
+                if (loadedFromPrefab)
+                {
+                    if (startButton) startButton.onClick.AddListener(NewGame);
+                    if (helpButton && book) helpButton.onClick.AddListener(() => book.gameObject.SetActive(true));
+                    if (backButton && book) backButton.onClick.AddListener(() => book.gameObject.SetActive(false));
+                }
+                else
+                {
+                    title = BuildCover(false);
+                }
                 settingsPanel.SetAsLastSibling();
                 return;
             }
@@ -106,12 +130,28 @@ namespace SunfallHaven.UI
             if (interaction) interaction.SetDebugPromptEnabled(false);
             if (playerRespawn) playerRespawn.SetDebugBannerEnabled(false);
 
-            BuildGameplayHud();
-            pause = BuildPausePanel();
-            victory = BuildCover(true);
+            if (loadedFromPrefab)
+            {
+                if (levelName) levelName.text = activeSceneName == "Jungle_Work" ? "Jungle" : activeSceneName;
+                if (resumeButton) resumeButton.onClick.AddListener(flow.ResumeGame);
+                if (restartButton) restartButton.onClick.AddListener(flow.RestartLevel);
+                if (pauseMenuButton) pauseMenuButton.onClick.AddListener(Menu);
+                if (replayButton) replayButton.onClick.AddListener(NewGame);
+                if (winMenuButton) winMenuButton.onClick.AddListener(Menu);
+                AttachHudOverlays();
+            }
+            else
+            {
+                BuildLevelPanels(activeSceneName);
+                ShowPage("HUD");
+            }
+
             settingsPanel.SetAsLastSibling();
 
-            flow.BindInterface(pause.gameObject, victory.gameObject);
+            if (pause && victory)
+            {
+                flow.BindInterface(pause.gameObject, victory.gameObject);
+            }
             flow.OnPauseChanged += PauseChanged;
             flow.OnVictory += Won;
             ScenePortal.OnAnyPortalBlocked += ShowWarningToast;
@@ -119,19 +159,41 @@ namespace SunfallHaven.UI
             PlayerRespawn.OnAnyRespawnBannerRequested += ShowRespawnToast;
         }
 
-        void BuildGameplayHud()
+        void CreateCanvas()
+        {
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var canvas = new GameObject("Interface", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvas.transform.SetParent(transform, false);
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.GetComponent<Canvas>().sortingOrder = 100;
+            var scale = canvas.GetComponent<CanvasScaler>();
+            scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scale.referenceResolution = new Vector2(1440, 810);
+            scale.matchWidthOrHeight = .55f;
+            screen = (RectTransform)canvas.transform;
+        }
+
+        void BuildLevelPanels(string level)
         {
             hud = Layer("HUD");
-
-            var badge = Box(hud, "Location", .026f, .795f, .39f, .966f, Pine);
-            Label(badge, "SUNFALL HAVEN", .05f, .66f, .96f, .94f, 14, Gold);
-            string displayLevel = levelName == "Jungle_Work" ? "Jungle" : levelName;
-            Label(badge, displayLevel, .05f, .31f, .96f, .68f, 26, Ivory);
-            objectiveText = Label(badge, "", .05f, .05f, .96f, .33f, 16, Gold);
-
-            var slot = Box(hud, "Equipment", .74f, .875f, .975f, .966f, Pine);
+            var badge = Box(hud, "Location", .026f, .86f, .36f, .966f, Pine);
+            Label(badge, "SUNFALL HAVEN", .06f, .54f, .96f, .94f, 15, Gold);
+            levelName = Label(badge, level == "Jungle_Work" ? "Jungle" : level, .06f, .04f, .96f, .57f, 28, Ivory);
+            var slot = Box(hud, "Equipment", .75f, .875f, .975f, .966f, Pine);
             machete = Picture(slot, "Machete", .03f, .1f, .29f, .9f, true);
-            inventoryText = Label(slot, "", .30f, .05f, .98f, .95f, 20, Ivory);
+            inventoryText = Label(slot, "", .30f, .05f, .99f, .95f, 20, Ivory);
+            AttachHudOverlays();
+
+            pause = BuildPausePanel();
+            victory = BuildCover(true);
+        }
+
+        void AttachHudOverlays()
+        {
+            if (!hud) return;
+
+            var goalBar = Box(hud, "Objective", .026f, .795f, .42f, .852f, new Color32(21, 58, 53, 220));
+            objectiveText = Label(goalBar, "", .04f, .06f, .96f, .94f, 16, Gold);
 
             promptBox = Box(hud, "Prompt", .30f, .06f, .70f, .125f, Pine);
             promptText = Label(promptBox, "", .04f, .08f, .96f, .92f, 22, Gold, true);
@@ -148,10 +210,10 @@ namespace SunfallHaven.UI
             Shade(page);
             var frame = Picture(page, "Frame", .24f, .10f, .76f, .90f, false).rectTransform;
             Label(frame, "Paused", .13f, .69f, .87f, .86f, 46, Ink, true);
-            ButtonAt(frame, "Resume", .28f, .55f, .72f, .66f, flow.ResumeGame);
-            ButtonAt(frame, "Restart level", .28f, .42f, .72f, .53f, flow.RestartLevel);
+            resumeButton = ButtonAt(frame, "Resume", .28f, .55f, .72f, .66f, flow != null ? flow.ResumeGame : null);
+            restartButton = ButtonAt(frame, "Restart level", .28f, .42f, .72f, .53f, flow != null ? flow.RestartLevel : null);
             ButtonAt(frame, "Settings", .28f, .29f, .72f, .40f, OpenSettings);
-            ButtonAt(frame, "Main menu", .28f, .16f, .72f, .27f, Menu);
+            pauseMenuButton = ButtonAt(frame, "Main menu", .28f, .16f, .72f, .27f, Menu);
             return page;
         }
 
@@ -178,6 +240,26 @@ namespace SunfallHaven.UI
             return page;
         }
 
+        public void ShowPage(string page)
+        {
+            if (title) title.gameObject.SetActive(page == "Main menu" || page == "How to play");
+            if (book) book.gameObject.SetActive(page == "How to play");
+            if (hud) hud.gameObject.SetActive(page == "HUD");
+            if (pause) pause.gameObject.SetActive(page == "Pause");
+            if (victory) victory.gameObject.SetActive(page == "Victory");
+        }
+
+#if UNITY_EDITOR
+        public void CreateEditableLayout()
+        {
+            CreateCanvas();
+            title = BuildCover(false);
+            BuildLevelPanels("Beach");
+            if (inventoryText) inventoryText.text = "Machete equipped";
+            ShowPage("Main menu");
+        }
+#endif
+
         RectTransform BuildCover(bool won)
         {
             var page = Layer(won ? "Victory" : "Title");
@@ -190,10 +272,10 @@ namespace SunfallHaven.UI
             if (won)
             {
                 Label(card, "LIGHTHOUSE", .10f, .78f, .94f, .90f, 18, Gold);
-                Label(card, "YOU FOUND THE TREASURE!", .10f, .52f, .94f, .78f, 44, Ivory);
-                Label(card, "The island's treasure is yours.", .10f, .41f, .94f, .53f, 21, Ivory);
-                ButtonAt(card, "Play again", .10f, .24f, .90f, .38f, NewGame);
-                ButtonAt(card, "Main menu", .10f, .07f, .90f, .20f, Menu);
+                Label(card, "Treasure found!", .10f, .54f, .94f, .78f, 54, Ivory);
+                Label(card, "The island’s treasure is yours.", .10f, .43f, .94f, .56f, 21, Ivory);
+                replayButton = ButtonAt(card, "Play again", .10f, .24f, .90f, .38f, NewGame);
+                winMenuButton = ButtonAt(card, "Main menu", .10f, .07f, .90f, .20f, Menu);
                 return page;
             }
 
@@ -201,7 +283,7 @@ namespace SunfallHaven.UI
             Label(card, "Sunfall Haven", .10f, .66f, .94f, .84f, 50, Ivory);
             Label(card, "Follow the island trail to the lighthouse.", .10f, .58f, .94f, .67f, 20, Ivory);
 
-            ButtonAt(card, "New Game", .10f, .45f, .90f, .55f, NewGame);
+            startButton = ButtonAt(card, "New Game", .10f, .45f, .90f, .55f, NewGame);
 
             bool hasSave = GameSaveSystem.HasSavedProgress();
             var continueBtn = ButtonAt(card, "Continue", .10f, .34f, .90f, .44f, ContinueGame);
@@ -212,7 +294,7 @@ namespace SunfallHaven.UI
             }
 
             ButtonAt(card, "Settings", .10f, .23f, .90f, .33f, OpenSettings);
-            ButtonAt(card, "How to play", .10f, .12f, .90f, .22f, () => book.gameObject.SetActive(true));
+            helpButton = ButtonAt(card, "How to play", .10f, .12f, .90f, .22f, () => { if (book) book.gameObject.SetActive(true); });
             ButtonAt(card, "Quit", .10f, .02f, .90f, .105f, QuitGame);
 
             book = Layer("How to play");
@@ -220,7 +302,7 @@ namespace SunfallHaven.UI
             var frame = Picture(book, "Frame", .20f, .10f, .80f, .90f, false).rectTransform;
             Label(frame, "How to play", .13f, .62f, .87f, .83f, 44, Ink, true);
             Label(frame, "WASD   Move       Shift   Sprint\nSpace   Jump       E   Interact\nMouse   Look       Esc   Pause", .15f, .32f, .85f, .63f, 25, Ink, true);
-            ButtonAt(frame, "Back", .32f, .15f, .68f, .28f, () => book.gameObject.SetActive(false));
+            backButton = ButtonAt(frame, "Back", .32f, .15f, .68f, .28f, () => { if (book) book.gameObject.SetActive(false); });
             book.gameObject.SetActive(false);
 
             return page;
@@ -242,8 +324,8 @@ namespace SunfallHaven.UI
             if (!hud || !hud.gameObject.activeSelf) return;
 
             bool equipped = bag && bag.HasItem("Machete");
-            machete.enabled = equipped;
-            inventoryText.text = equipped ? "Machete equipped" : "No machete";
+            if (machete) machete.enabled = equipped;
+            if (inventoryText) inventoryText.text = equipped ? "Machete equipped" : "No machete";
 
             UpdateObjectiveText(equipped);
             UpdateInteractionPrompt();
@@ -253,13 +335,13 @@ namespace SunfallHaven.UI
         {
             if (!objectiveText) return;
 
-            if (levelName == "Beach")
+            if (activeSceneName == "Beach")
             {
                 objectiveText.text = hasMachete
                     ? "Goal: Enter the portal to the Jungle"
                     : "Goal: Cross the crates and find the Machete";
             }
-            else if (levelName == "Jungle_Work")
+            else if (activeSceneName == "Jungle_Work")
             {
                 int cutCount = 0;
                 int totalCount = 0;
@@ -276,7 +358,7 @@ namespace SunfallHaven.UI
                     ? $"Goal: Cut path trees ({cutCount}/{totalCount}), avoid white pines"
                     : "Goal: Cross the bridge to the Lighthouse portal";
             }
-            else if (levelName == "Lighthouse")
+            else if (activeSceneName == "Lighthouse")
             {
                 bool lit = lighthouseBeacon != null && lighthouseBeacon.IsActivated;
                 objectiveText.text = lit
@@ -466,12 +548,12 @@ namespace SunfallHaven.UI
             return label;
         }
 
-        Button ButtonAt(RectTransform parent, string caption, float x, float y, float right, float top, UnityEngine.Events.UnityAction action)
+        Button ButtonAt(RectTransform parent, string caption, float x, float y, float right, float top, UnityEngine.Events.UnityAction action = null)
         {
             var r = Box(parent, caption, x, y, right, top, Gold);
             var button = r.gameObject.AddComponent<Button>();
             button.targetGraphic = r.GetComponent<Image>();
-            button.onClick.AddListener(action);
+            if (action != null) button.onClick.AddListener(action);
             Label(r, caption, .04f, .05f, .96f, .95f, 24, Ink, true);
             return button;
         }
