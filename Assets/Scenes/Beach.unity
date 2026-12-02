@@ -3800,15 +3800,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 98c1cd66492a14d2b8df4b6d80cca3a6, type: 3}
       propertyPath: m_LocalScale.x
-      value: 40
+      value: 70
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 98c1cd66492a14d2b8df4b6d80cca3a6, type: 3}
       propertyPath: m_LocalScale.y
-      value: 40
+      value: 70
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 98c1cd66492a14d2b8df4b6d80cca3a6, type: 3}
       propertyPath: m_LocalScale.z
-      value: 40
+      value: 70
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 98c1cd66492a14d2b8df4b6d80cca3a6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3850,6 +3850,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 98c1cd66492a14d2b8df4b6d80cca3a6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 72217bdb70f6c49aea4a119e9d6cb6d1, type: 2}
     - target: {fileID: 919132149155446097, guid: 98c1cd66492a14d2b8df4b6d80cca3a6, type: 3}
       propertyPath: m_Name
       value: 'MachetePickup '
