@@ -75,8 +75,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1dc9b74b0c7b41c4d887356d8fb7744b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Player.PlayerController
-  walkSpeed: 5
-  sprintSpeed: 8
+  walkSpeed: 7
+  sprintSpeed: 12
   groundAcceleration: 26
   groundDeceleration: 32
   airAcceleration: 12

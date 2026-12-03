@@ -360,6 +360,12 @@ namespace SunfallHaven.UI
             }
             else if (activeSceneName == "Lighthouse")
             {
+                if (lighthouseBeacon != null && lighthouseBeacon.CampfireStillBurning)
+                {
+                    objectiveText.text = "Goal: Put out the campfire by the tents";
+                    return;
+                }
+
                 bool lit = lighthouseBeacon != null && lighthouseBeacon.IsActivated;
                 objectiveText.text = lit
                     ? "Goal: Open the Treasure Chest!"

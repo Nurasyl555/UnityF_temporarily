@@ -25,6 +25,13 @@ namespace SunfallHaven.CameraControl
         [SerializeField] private float collisionRadius = 0.25f;
         [SerializeField] private LayerMask collisionLayers = ~0;
 
+        private CharacterController playerController;
+        private float followHeight;
+        private float groundedHeight;
+        private Vector3 lastTargetPosition;
+        private bool hasFollowHeight;
+        private float orbitDistance = -1f;
+        private float orbitVelocity;
         private float yaw;
         private float pitch = 15f;
         private SunfallHaven.Core.GameFlowManager flowManager;
@@ -44,6 +51,7 @@ namespace SunfallHaven.CameraControl
 
             if (target != null)
             {
+                playerController = target.GetComponent<CharacterController>();
                 yaw = target.eulerAngles.y;
             }
 
@@ -94,10 +102,33 @@ namespace SunfallHaven.CameraControl
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
             float playerScale = Mathf.Abs(target.lossyScale.y);
             Vector3 pivot = target.position + targetOffset * playerScale;
+            pivot.y = GetFollowHeight(pivot.y, playerScale);
             Vector3 desiredPosition = pivot - rotation * Vector3.forward * (distance * playerScale);
 
             Vector3 finalPosition = ResolveCameraCollision(pivot, desiredPosition);
             transform.SetPositionAndRotation(finalPosition, rotation);
+        }
+
+        private float GetFollowHeight(float targetHeight, float scale)
+        {
+            Vector3 position = target.position;
+            bool reset = !hasFollowHeight || Vector3.Distance(position, lastTargetPosition) > 4f * scale;
+            lastTargetPosition = position;
+            if (reset || playerController == null)
+            {
+                hasFollowHeight = true;
+                groundedHeight = followHeight = targetHeight;
+                return followHeight;
+            }
+
+            if (playerController.isGrounded)
+                groundedHeight = targetHeight;
+
+            // Keep the camera level through a normal jump but follow long falls and high ledges.
+            float margin = Mathf.Min(1.5f, scale);
+            float desiredHeight = Mathf.Clamp(groundedHeight, targetHeight - margin, targetHeight + margin);
+            followHeight = Mathf.Lerp(followHeight, desiredHeight, 1f - Mathf.Exp(-10f * Time.deltaTime));
+            return followHeight;
         }
 
         private Vector3 ResolveCameraCollision(Vector3 pivot, Vector3 desiredPosition)
@@ -132,7 +163,23 @@ namespace SunfallHaven.CameraControl
                 }
             }
 
-            return pivot + direction.normalized * Mathf.Max(0.4f, closestDistance);
+            float availableDistance = Mathf.Max(0.4f, closestDistance);
+            if (orbitDistance < 0f || availableDistance <= orbitDistance)
+            {
+                orbitDistance = availableDistance;
+                orbitVelocity = 0f;
+            }
+            else if (playerController == null || playerController.isGrounded)
+            {
+                orbitDistance = Mathf.SmoothDamp(orbitDistance, availableDistance, ref orbitVelocity, 0.35f);
+            }
+            else
+            {
+                // Keep the current framing when a jump clears a crate or another obstacle.
+                orbitVelocity = 0f;
+            }
+
+            return pivot + direction.normalized * orbitDistance;
         }
 
         public void SetMouseSensitivity(float sensitivity)

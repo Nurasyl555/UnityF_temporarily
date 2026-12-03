@@ -29,6 +29,9 @@ namespace SunfallHaven.Interaction
 
         public static event System.Action<string> OnAnyBeaconActivated;
 
+        [SerializeField] private LighthouseCampfire requiredCampfire;
+        public bool CampfireStillBurning => requiredCampfire != null && !requiredCampfire.IsOut;
+
         public bool IsActivated { get; private set; }
 
         private float bannerTimer;
@@ -61,17 +64,18 @@ namespace SunfallHaven.Interaction
 
         public string GetInteractionPrompt(GameObject interactor)
         {
+            if (CampfireStillBurning) return "Put out the campfire first";
             return IsActivated ? string.Empty : activatePrompt;
         }
 
         public bool CanInteract(GameObject interactor)
         {
-            return !IsActivated;
+            return !IsActivated && !CampfireStillBurning;
         }
 
         public void Interact(GameObject interactor)
         {
-            if (IsActivated)
+            if (!CanInteract(interactor))
             {
                 return;
             }
