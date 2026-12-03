@@ -28,6 +28,10 @@ namespace SunfallHaven.Player
         [Tooltip("Leave empty to automatically use Camera.main")]
         [SerializeField] private Transform cameraTransform;
 
+        [Header("Jump Sound")]
+        [SerializeField] private AudioSource jumpAudioSource;
+        [SerializeField] private AudioClip jumpSound;
+
         private CharacterController controller;
         private Animator animator;
         private Vector3 currentHorizontalVelocity;
@@ -132,17 +136,24 @@ namespace SunfallHaven.Player
             bool canCoyoteJump = (Time.time - lastGroundedTime) <= coyoteTime;
             bool hasBufferedJump = (Time.time - lastJumpPressedTime) <= jumpBufferTime;
 
-            if (canCoyoteJump && hasBufferedJump)
-            {
-                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                lastGroundedTime = -10f;
-                lastJumpPressedTime = -10f;
 
-                if (hasJumpParam && animator != null)
-                {
-                    animator.SetTrigger(JumpHash);
-                }
-            }
+if (canCoyoteJump && hasBufferedJump)
+{
+    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+    lastGroundedTime = -10f;
+    lastJumpPressedTime = -10f;
+
+    if (hasJumpParam && animator != null)
+    {
+        animator.SetTrigger(JumpHash);
+    }
+
+    if (jumpAudioSource != null && jumpSound != null)
+    {
+        jumpAudioSource.PlayOneShot(jumpSound);
+    }
+}
+
 
             verticalVelocity += gravity * Time.deltaTime;
         }
