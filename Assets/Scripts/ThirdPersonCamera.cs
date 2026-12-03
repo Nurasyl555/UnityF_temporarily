@@ -92,8 +92,9 @@ namespace SunfallHaven.CameraControl
             }
 
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 pivot = target.position + targetOffset;
-            Vector3 desiredPosition = pivot - rotation * Vector3.forward * distance;
+            float playerScale = Mathf.Abs(target.lossyScale.y);
+            Vector3 pivot = target.position + targetOffset * playerScale;
+            Vector3 desiredPosition = pivot - rotation * Vector3.forward * (distance * playerScale);
 
             Vector3 finalPosition = ResolveCameraCollision(pivot, desiredPosition);
             transform.SetPositionAndRotation(finalPosition, rotation);
