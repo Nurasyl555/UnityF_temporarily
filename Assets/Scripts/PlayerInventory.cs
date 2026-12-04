@@ -37,6 +37,26 @@ namespace SunfallHaven.Inventory
                     }
                 }
             }
+            if (gameObject.scene.name == "Beach") RemoveBeachMachete();
+        }
+
+        private void OnEnable()
+        {
+            if (gameObject.scene.name == "Beach" && TryGetComponent<SunfallHaven.Respawn.PlayerRespawn>(out var respawn))
+                respawn.OnPlayerRespawned += RemoveBeachMachete;
+        }
+
+        private void OnDisable()
+        {
+            if (TryGetComponent<SunfallHaven.Respawn.PlayerRespawn>(out var respawn))
+                respawn.OnPlayerRespawned -= RemoveBeachMachete;
+        }
+
+        private void RemoveBeachMachete()
+        {
+            if (!collectedItems.Remove("Machete")) return;
+            if (saveWithPlayerPrefs) GameSaveSystem.SaveItems(collectedItems);
+            OnInventoryReset?.Invoke();
         }
 
         private void Update()

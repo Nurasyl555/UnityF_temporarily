@@ -13,6 +13,21 @@ namespace SunfallHaven.Interaction
         [SerializeField] private string displayName = "Machete";
         [SerializeField] private bool destroyOnPickup = true;
 
+        private PlayerInventory collector;
+
+        private void RestoreIfMissing()
+        {
+            if (collector.HasItem(itemId)) return;
+            collector.OnInventoryReset -= RestoreIfMissing;
+            collector = null;
+            gameObject.SetActive(true);
+        }
+
+        private void OnDestroy()
+        {
+            if (collector != null) collector.OnInventoryReset -= RestoreIfMissing;
+        }
+
         public string GetInteractionPrompt(GameObject interactor)
         {
             return $"[E] Pick up {displayName}";
@@ -36,6 +51,8 @@ namespace SunfallHaven.Interaction
             {
                 if (destroyOnPickup)
                 {
+                    collector = inventory;
+                    collector.OnInventoryReset += RestoreIfMissing;
                     gameObject.SetActive(false);
                 }
             }
