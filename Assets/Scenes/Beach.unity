@@ -4561,6 +4561,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: b66f27d04dd2c42c9839c9fb8ff88756, type: 3}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: jumpHeight
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: jumpAudioSource
       value: 
       objectReference: {fileID: 2002328827}
