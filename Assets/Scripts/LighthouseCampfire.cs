@@ -4,15 +4,21 @@ namespace SunfallHaven.Interaction
 {
     public class LighthouseCampfire : MonoBehaviour, IInteractable
     {
+        [SerializeField] private float interactionRadius = 1.8f;
+
         public bool IsOut { get; private set; }
 
         private SphereCollider interactionZone;
 
         private void Awake()
         {
-            interactionZone = gameObject.AddComponent<SphereCollider>();
+            interactionZone = GetComponent<SphereCollider>();
+            if (interactionZone == null)
+            {
+                interactionZone = gameObject.AddComponent<SphereCollider>();
+            }
             interactionZone.isTrigger = true;
-            interactionZone.radius = 0.8f;
+            interactionZone.radius = interactionRadius;
         }
 
         public string GetInteractionPrompt(GameObject interactor)
@@ -28,11 +34,18 @@ namespace SunfallHaven.Interaction
         public void Interact(GameObject interactor)
         {
             if (!CanInteract(interactor)) return;
+
             IsOut = true;
             interactionZone.enabled = false;
+
             foreach (var particles in GetComponentsInChildren<ParticleSystem>())
             {
                 particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+
+            foreach (var l in GetComponentsInChildren<Light>())
+            {
+                l.enabled = false;
             }
         }
     }

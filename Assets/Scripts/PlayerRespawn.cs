@@ -16,6 +16,8 @@ namespace SunfallHaven.Respawn
         [Tooltip("Optional fallback spawn point GameObject name in this scene (e.g. JungleStart or Lighthouse_StartPoint)")]
         [SerializeField] private string defaultSpawnPointName = "";
         [SerializeField] private bool allowHazardDeath = true;
+        [Tooltip("If true, touching a hazard or falling restarts the entire current scene instead of teleporting to checkpoint")]
+        [SerializeField] private bool restartSceneOnDeath = false;
         [SerializeField] private float fallThresholdY = -15f;
         [SerializeField] private float respawnCooldown = 0.35f;
         [SerializeField] private LayerMask hazardLayers = ~0;
@@ -119,6 +121,15 @@ namespace SunfallHaven.Respawn
             }
 
             lastRespawnTime = Time.time;
+
+            if (restartSceneOnDeath)
+            {
+                Time.timeScale = 1f;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(
+                    UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+                );
+                return;
+            }
 
             controller.enabled = false;
             transform.SetPositionAndRotation(checkpointPosition, checkpointRotation);

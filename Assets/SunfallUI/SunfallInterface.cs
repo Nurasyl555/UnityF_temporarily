@@ -5,6 +5,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using SunfallHaven.CameraControl;
 using SunfallHaven.Core;
+using SunfallHaven.Environment;
 using SunfallHaven.Inventory;
 using SunfallHaven.Interaction;
 using SunfallHaven.Respawn;
@@ -26,8 +27,8 @@ namespace SunfallHaven.UI
         [SerializeField] RawImage machete;
         [SerializeField] Text inventoryText;
 
-        RectTransform settingsPanel, promptBox, toastBox;
-        Text objectiveText, promptText, toastText;
+        RectTransform settingsPanel, promptBox, toastBox, timerBox;
+        Text objectiveText, promptText, toastText, timerText;
         Text volumeLabel, sensitivityLabel;
         Slider volumeSlider, sensitivitySlider;
 
@@ -38,6 +39,8 @@ namespace SunfallHaven.UI
         ThirdPersonCamera thirdPersonCamera;
         JunglePortal junglePortal;
         LighthouseBeacon lighthouseBeacon;
+        LighthouseCampfire lighthouseCampfire;
+        LighthouseTimer lighthouseTimer;
 
         float toastTimer;
         string activeSceneName;
@@ -126,6 +129,12 @@ namespace SunfallHaven.UI
             thirdPersonCamera = FindFirstObjectByType<ThirdPersonCamera>();
             junglePortal = FindFirstObjectByType<JunglePortal>();
             lighthouseBeacon = FindFirstObjectByType<LighthouseBeacon>();
+            lighthouseCampfire = FindFirstObjectByType<LighthouseCampfire>();
+            if (activeSceneName == "Lighthouse")
+            {
+                lighthouseTimer = FindFirstObjectByType<LighthouseTimer>();
+                if (!lighthouseTimer) lighthouseTimer = gameObject.AddComponent<LighthouseTimer>();
+            }
 
             if (interaction) interaction.SetDebugPromptEnabled(false);
             if (playerRespawn) playerRespawn.SetDebugBannerEnabled(false);
@@ -157,6 +166,7 @@ namespace SunfallHaven.UI
             ScenePortal.OnAnyPortalBlocked += ShowWarningToast;
             LighthouseBeacon.OnAnyBeaconActivated += ShowAccentToast;
             PlayerRespawn.OnAnyRespawnBannerRequested += ShowRespawnToast;
+            IslandProgressionBarrier.OnAnyBarrierMessage += ShowWarningToast;
         }
 
         void CreateCanvas()
@@ -202,6 +212,12 @@ namespace SunfallHaven.UI
             toastBox = Box(hud, "Toast", .26f, .86f, .74f, .935f, new Color32(16, 42, 42, 240));
             toastText = Label(toastBox, "", .04f, .08f, .96f, .92f, 22, Ivory, true);
             toastBox.gameObject.SetActive(false);
+
+            if (activeSceneName == "Lighthouse")
+            {
+                timerBox = Box(hud, "Timer", .78f, .785f, .975f, .86f, Pine);
+                timerText = Label(timerBox, "TIME 02:00", .06f, .08f, .94f, .92f, 22, Gold, true);
+            }
         }
 
         RectTransform BuildPausePanel()
@@ -329,6 +345,16 @@ namespace SunfallHaven.UI
 
             UpdateObjectiveText(equipped);
             UpdateInteractionPrompt();
+            UpdateTimerDisplay();
+        }
+
+        void UpdateTimerDisplay()
+        {
+            if (!timerBox || !timerText || lighthouseTimer == null) return;
+            timerText.text = $"TIME  {lighthouseTimer.GetFormattedTime()}";
+            timerText.color = lighthouseTimer.RemainingSeconds <= 20f
+                ? new Color(1f, 0.4f, 0.4f)
+                : Gold;
         }
 
         void UpdateObjectiveText(bool hasMachete)
@@ -360,15 +386,33 @@ namespace SunfallHaven.UI
             }
             else if (activeSceneName == "Lighthouse")
             {
-                if (lighthouseBeacon != null && lighthouseBeacon.CampfireStillBurning)
+                bool campfireBurning = (lighthouseCampfire != null && !lighthouseCampfire.IsOut)
+                    || (lighthouseBeacon != null && lighthouseBeacon.CampfireStillBurning);
+
+                CuttableTree.GetGroupProgress("Island1", out int cut1, out int total1);
+                bool palmsRemaining = total1 > 0 && cut1 < total1;
+
+                if (campfireBurning || palmsRemaining)
                 {
-                    objectiveText.text = "Goal: Put out the campfire by the tents";
+                    if (campfireBurning && palmsRemaining)
+                        objectiveText.text = $"Goal: Put out campfire & cut palms ({cut1}/{total1})";
+                    else if (campfireBurning)
+                        objectiveText.text = "Goal: Put out the campfire by the tents";
+                    else
+                        objectiveText.text = $"Goal: Cut all palms on Island 1 ({cut1}/{total1})";
+                    return;
+                }
+
+                CuttableTree.GetGroupProgress("Island2", out int cut2, out int total2);
+                if (total2 > 0 && cut2 < total2)
+                {
+                    objectiveText.text = $"Goal: Cross to Island 2 & cut pines ({cut2}/{total2})";
                     return;
                 }
 
                 bool lit = lighthouseBeacon != null && lighthouseBeacon.IsActivated;
                 objectiveText.text = lit
-                    ? "Goal: Open the Treasure Chest!"
+                    ? "Goal: Jump to Island 3 & open the Treasure Chest!"
                     : "Goal: Activate the Lighthouse lever";
             }
         }
@@ -467,6 +511,7 @@ namespace SunfallHaven.UI
             ScenePortal.OnAnyPortalBlocked -= ShowWarningToast;
             LighthouseBeacon.OnAnyBeaconActivated -= ShowAccentToast;
             PlayerRespawn.OnAnyRespawnBannerRequested -= ShowRespawnToast;
+            IslandProgressionBarrier.OnAnyBarrierMessage -= ShowWarningToast;
 
             if (!flow) return;
             flow.OnPauseChanged -= PauseChanged;

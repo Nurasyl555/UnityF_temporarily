@@ -215,6 +215,12 @@ if (canCoyoteJump && hasBufferedJump)
                     platform.NotifyPlayerStepped();
                 }
             }
+
+            var barrier = hit.collider.GetComponentInParent<SunfallHaven.Environment.IslandProgressionBarrier>();
+            if (barrier != null)
+            {
+                barrier.NotifyPlayerTouched();
+            }
         }
 
         private void UpdateAnimator(float speed)

@@ -88,7 +88,12 @@ namespace SunfallHaven.Interaction
                 requiredLighthouse = FindFirstObjectByType<LighthouseBeacon>();
             }
 
-            return requiredLighthouse == null || requiredLighthouse.IsActivated;
+            if (requiredLighthouse == null)
+            {
+                return true;
+            }
+
+            return requiredLighthouse.IsActivated && requiredLighthouse.ArePrerequisitesMet();
         }
 
         private bool HasRequiredItem(GameObject interactor)

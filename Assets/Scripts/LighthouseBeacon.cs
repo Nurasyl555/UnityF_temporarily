@@ -4,13 +4,19 @@ namespace SunfallHaven.Interaction
 {
     /// <summary>
     /// Interactive lever/button at the Lighthouse.
-    /// Pressing E activates the lighthouse lights and unlocks the VictoryChest.
+    /// Requires campfire extinguished, Island1 palms cut, and Island2 pines cut before activation.
+    /// Pressing E activates the lighthouse lights and unlocks Island 3 / VictoryChest.
     /// </summary>
     public class LighthouseBeacon : MonoBehaviour, IInteractable
     {
         [Header("Interaction")]
         [SerializeField] private string activatePrompt = "Press E to activate Lighthouse";
-        [SerializeField] private string activatedBannerText = "Lighthouse activated! Open the treasure chest!";
+        [SerializeField] private string activatedBannerText = "Lighthouse activated! Cross to Island 3 and open the chest!";
+
+        [Header("Prerequisites")]
+        [SerializeField] private LighthouseCampfire requiredCampfire;
+        [SerializeField] private string island1TreeGroup = "Island1";
+        [SerializeField] private string island2TreeGroup = "Island2";
 
         [Header("Visuals & Lights")]
         [Tooltip("Optional lever/handle Transform that tilts when activated")]
@@ -29,9 +35,7 @@ namespace SunfallHaven.Interaction
 
         public static event System.Action<string> OnAnyBeaconActivated;
 
-        [SerializeField] private LighthouseCampfire requiredCampfire;
         public bool CampfireStillBurning => requiredCampfire != null && !requiredCampfire.IsOut;
-
         public bool IsActivated { get; private set; }
 
         private float bannerTimer;
@@ -44,6 +48,11 @@ namespace SunfallHaven.Interaction
                 BoxCollider fallback = gameObject.AddComponent<BoxCollider>();
                 fallback.size = new Vector3(1.5f, 2f, 1.5f);
                 fallback.center = new Vector3(0f, 0.8f, 0f);
+            }
+
+            if (requiredCampfire == null)
+            {
+                requiredCampfire = FindFirstObjectByType<LighthouseCampfire>();
             }
 
             SetLightsState(false);
@@ -62,15 +71,53 @@ namespace SunfallHaven.Interaction
             }
         }
 
+        public bool AreIsland1TasksDone()
+        {
+            if (CampfireStillBurning) return false;
+            CuttableTree.GetGroupProgress(island1TreeGroup, out int cut, out int total);
+            return total == 0 || cut >= total;
+        }
+
+        public bool AreIsland2TreesDone(out int cut, out int total)
+        {
+            CuttableTree.GetGroupProgress(island2TreeGroup, out cut, out total);
+            return total == 0 || cut >= total;
+        }
+
+        public bool ArePrerequisitesMet()
+        {
+            return AreIsland1TasksDone() && AreIsland2TreesDone(out _, out _);
+        }
+
         public string GetInteractionPrompt(GameObject interactor)
         {
-            if (CampfireStillBurning) return "Put out the campfire first";
-            return IsActivated ? string.Empty : activatePrompt;
+            if (IsActivated)
+            {
+                return string.Empty;
+            }
+
+            if (CampfireStillBurning)
+            {
+                return "Put out the campfire first";
+            }
+
+            CuttableTree.GetGroupProgress(island1TreeGroup, out int cut1, out int total1);
+            if (total1 > 0 && cut1 < total1)
+            {
+                return $"Cut all palms on Island 1 first ({cut1}/{total1})";
+            }
+
+            if (!AreIsland2TreesDone(out int cut2, out int total2))
+            {
+                return $"Cut all pines on Island 2 first ({cut2}/{total2})";
+            }
+
+            return activatePrompt;
         }
 
         public bool CanInteract(GameObject interactor)
         {
-            return !IsActivated && !CampfireStillBurning;
+            return !IsActivated && ArePrerequisitesMet();
         }
 
         public void Interact(GameObject interactor)

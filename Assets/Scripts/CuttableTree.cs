@@ -17,6 +17,8 @@ namespace SunfallHaven.Interaction
         [SerializeField] private string cutPrompt = "Press E to cut";
         [SerializeField] private string missingItemPrompt = "Need Machete to cut";
         [SerializeField] private bool countsTowardPortalGoal = true;
+        [Tooltip("Group tag for objectives (e.g. Default for Jungle, Island1 for palms, Island2 for pines)")]
+        [SerializeField] private string treeGroup = "Default";
 
         [Header("Fall Effect")]
         [SerializeField] private bool fallBeforeHide = true;
@@ -33,6 +35,7 @@ namespace SunfallHaven.Interaction
 
         public bool IsCut => isCut;
         public bool CountsTowardGoal => countsTowardPortalGoal;
+        public string TreeGroup => string.IsNullOrWhiteSpace(treeGroup) ? "Default" : treeGroup.Trim();
 
         private void Awake()
         {
@@ -105,13 +108,20 @@ namespace SunfallHaven.Interaction
 
         public static void GetGoalProgress(out int cutCount, out int totalCount)
         {
+            GetGroupProgress("Default", out cutCount, out totalCount);
+        }
+
+        public static void GetGroupProgress(string groupName, out int cutCount, out int totalCount)
+        {
             cutCount = 0;
             totalCount = 0;
+            string targetGroup = string.IsNullOrWhiteSpace(groupName) ? "Default" : groupName.Trim();
 
             for (int i = 0; i < AllTrees.Count; i++)
             {
                 CuttableTree tree = AllTrees[i];
-                if (tree != null && tree.countsTowardPortalGoal)
+                if (tree != null && tree.countsTowardPortalGoal &&
+                    string.Equals(tree.TreeGroup, targetGroup, System.StringComparison.OrdinalIgnoreCase))
                 {
                     totalCount++;
                     if (tree.isCut)
