@@ -28,6 +28,7 @@ namespace SunfallHaven.Core
 
         public bool IsPaused { get; private set; }
         public bool IsVictory { get; private set; }
+        public bool IsDefeated { get; private set; }
 
         private GUIStyle overlayStyle;
 
@@ -46,7 +47,7 @@ namespace SunfallHaven.Core
 
         private void Update()
         {
-            if (IsVictory)
+            if (IsVictory || IsDefeated)
             {
                 return;
             }
@@ -61,7 +62,7 @@ namespace SunfallHaven.Core
         {
             pausePanel = pause;
             victoryPanel = victory;
-            pausePanel.SetActive(IsPaused);
+            pausePanel.SetActive(IsPaused && !IsDefeated);
             victoryPanel.SetActive(IsVictory);
         }
 
@@ -72,18 +73,37 @@ namespace SunfallHaven.Core
 
         public void SetPaused(bool paused)
         {
-            if (IsVictory)
+            if (IsVictory || IsDefeated)
             {
                 return;
             }
 
+            ApplyPause(paused);
+        }
+
+        public void ShowDefeat()
+        {
+            if (IsVictory || IsDefeated) return;
+            IsDefeated = true;
+            ApplyPause(true);
+        }
+
+        public void ResumeAfterDefeat()
+        {
+            if (!IsDefeated) return;
+            IsDefeated = false;
+            ApplyPause(false);
+        }
+
+        private void ApplyPause(bool paused)
+        {
             IsPaused = paused;
             Time.timeScale = paused ? 0f : 1f;
-            SetCursorVisible(paused);
+            if (paused) ReleaseCursor();
 
             if (pausePanel != null)
             {
-                pausePanel.SetActive(paused);
+                pausePanel.SetActive(paused && !IsDefeated);
             }
 
             OnPauseChanged?.Invoke(paused);
@@ -96,7 +116,7 @@ namespace SunfallHaven.Core
 
         public void TriggerVictory()
         {
-            if (IsVictory)
+            if (IsVictory || IsDefeated)
             {
                 return;
             }
@@ -104,7 +124,7 @@ namespace SunfallHaven.Core
             IsVictory = true;
             IsPaused = false;
             Time.timeScale = 0f;
-            SetCursorVisible(true);
+            ReleaseCursor();
 
             if (pausePanel != null) pausePanel.SetActive(false);
             if (victoryPanel != null) victoryPanel.SetActive(true);
@@ -138,10 +158,10 @@ namespace SunfallHaven.Core
             Application.Quit();
         }
 
-        private static void SetCursorVisible(bool visible)
+        private static void ReleaseCursor()
         {
-            Cursor.lockState = visible ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = visible;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         private void OnGUI()
@@ -155,7 +175,7 @@ namespace SunfallHaven.Core
             {
                 DrawCenteredBanner("YOU FOUND THE TREASURE!", new Color(1f, 0.85f, 0.3f));
             }
-            else if (IsPaused && pausePanel == null)
+            else if (IsPaused && !IsDefeated && pausePanel == null)
             {
                 DrawCenteredBanner("PAUSED (Press Esc to Resume)", Color.white);
             }

@@ -1,5 +1,7 @@
+using SunfallHaven.Core;
 using SunfallHaven.Saving;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace SunfallHaven.CameraControl
@@ -34,7 +36,7 @@ namespace SunfallHaven.CameraControl
         private float orbitVelocity;
         private float yaw;
         private float pitch = 15f;
-        private SunfallHaven.Core.GameFlowManager flowManager;
+        private GameFlowManager flowManager;
 
         private void Start()
         {
@@ -55,19 +57,19 @@ namespace SunfallHaven.CameraControl
                 yaw = target.eulerAngles.y;
             }
 
-            LockCursor(true);
+            LockCursor(false);
         }
 
         private void Update()
         {
             if (flowManager == null)
             {
-                flowManager = FindFirstObjectByType<SunfallHaven.Core.GameFlowManager>();
+                flowManager = FindFirstObjectByType<GameFlowManager>();
             }
 
-            if (Time.timeScale <= 0f)
+            if (!target || Time.timeScale <= 0f || SceneLoader.IsLoading || !Application.isFocused)
             {
-                if (Cursor.lockState != CursorLockMode.None)
+                if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
                 {
                     LockCursor(false);
                 }
@@ -77,11 +79,26 @@ namespace SunfallHaven.CameraControl
             if (flowManager == null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 LockCursor(false);
+                return;
             }
-            else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+
+            if (Cursor.lockState == CursorLockMode.Locked) return;
+            if (!Cursor.visible) Cursor.visible = true;
+
+            var mouse = Mouse.current;
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
+            if (EventSystem.current && EventSystem.current.IsPointerOverGameObject()) return;
+
+            var playArea = new Rect(0f, 0f, Screen.width, Screen.height);
+            if (playArea.Contains(mouse.position.ReadValue()))
             {
                 LockCursor(true);
             }
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) LockCursor(false);
         }
 
         private void LateUpdate()

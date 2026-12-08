@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SunfallHaven.Respawn
 {
     /// <summary>
-    /// Tracks the latest safe checkpoint and instantly respawns the Player on Hazard contact or falling out of bounds.
+    /// Tracks the latest safe checkpoint and handles respawning after hazards or falls.
     /// Also supports snapping to a named spawn point (e.g. JungleStart, Lighthouse_StartPoint) on scene start.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -30,6 +30,9 @@ namespace SunfallHaven.Respawn
 
         public event Action<Vector3> OnCheckpointUpdated;
         public event Action OnPlayerRespawned;
+        public event Action OnWaterDeathRequested;
+
+        public bool RestartsSceneOnDeath => restartSceneOnDeath;
 
         public void SetDebugBannerEnabled(bool enabled)
         {
@@ -42,6 +45,7 @@ namespace SunfallHaven.Respawn
         private Quaternion checkpointRotation;
         private float lastRespawnTime = -10f;
         private float respawnBannerTimer;
+        private bool awaitingWaterRetry;
         private GUIStyle bannerStyle;
         private readonly Collider[] overlapBuffer = new Collider[16];
 
@@ -83,7 +87,7 @@ namespace SunfallHaven.Respawn
                 respawnBannerTimer -= Time.deltaTime;
             }
 
-            if (Time.time - lastRespawnTime < respawnCooldown)
+            if (awaitingWaterRetry || Time.timeScale <= 0f || Time.time - lastRespawnTime < respawnCooldown)
             {
                 return;
             }
@@ -94,9 +98,9 @@ namespace SunfallHaven.Respawn
                 return;
             }
 
-            if (allowHazardDeath && IsTouchingHazard())
+            if (allowHazardDeath && TryGetTouchingHazard(out var hazard))
             {
-                Respawn(showBanner: true);
+                RespawnFromHazard(hazard);
             }
         }
 
@@ -113,13 +117,39 @@ namespace SunfallHaven.Respawn
             Respawn(showBanner: allowHazardDeath);
         }
 
-        private void Respawn(bool showBanner)
+        public void RespawnFromHazard(HazardZone hazard)
         {
-            if (Time.time - lastRespawnTime < respawnCooldown)
+            RequestRespawn(showBanner: allowHazardDeath, fromWater: hazard && hazard.IsWater);
+        }
+
+        public void RetryWaterDeath()
+        {
+            if (!awaitingWaterRetry) return;
+            awaitingWaterRetry = false;
+            PerformRespawn(showBanner: false);
+        }
+
+        private void Respawn(bool showBanner) => RequestRespawn(showBanner, fromWater: false);
+
+        private void RequestRespawn(bool showBanner, bool fromWater)
+        {
+            if (awaitingWaterRetry || Time.timeScale <= 0f || Time.time - lastRespawnTime < respawnCooldown)
             {
                 return;
             }
 
+            if (fromWater && OnWaterDeathRequested != null)
+            {
+                awaitingWaterRetry = true;
+                OnWaterDeathRequested.Invoke();
+                return;
+            }
+
+            PerformRespawn(showBanner);
+        }
+
+        private void PerformRespawn(bool showBanner)
+        {
             lastRespawnTime = Time.time;
 
             if (restartSceneOnDeath)
@@ -158,7 +188,7 @@ namespace SunfallHaven.Respawn
             OnAnyPlayerRespawned?.Invoke();
         }
 
-        private bool IsTouchingHazard()
+        private bool TryGetTouchingHazard(out HazardZone hazard)
         {
             float radius = controller != null ? controller.radius : 0.35f;
             float height = controller != null ? controller.height : 1.8f;
@@ -185,12 +215,14 @@ namespace SunfallHaven.Respawn
                     continue;
                 }
 
-                if (col.CompareTag("Hazard") || col.GetComponentInParent<HazardZone>() != null)
+                hazard = col.GetComponentInParent<HazardZone>();
+                if (hazard || col.CompareTag("Hazard"))
                 {
                     return true;
                 }
             }
 
+            hazard = null;
             return false;
         }
 
@@ -201,9 +233,10 @@ namespace SunfallHaven.Respawn
                 return;
             }
 
-            if (hit.collider.CompareTag("Hazard") || hit.collider.GetComponentInParent<HazardZone>() != null)
+            var hazard = hit.collider.GetComponentInParent<HazardZone>();
+            if (hazard || hit.collider.CompareTag("Hazard"))
             {
-                Respawn();
+                RespawnFromHazard(hazard);
             }
         }
 
