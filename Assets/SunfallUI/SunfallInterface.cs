@@ -61,6 +61,14 @@ namespace SunfallHaven.UI
             switch (scene.name)
             {
                 case "MainMenu":
+                    if (FindFirstObjectByType<MainMenuController>() != null) break;
+                    var menuPrefab = Resources.Load<GameObject>("SunfallMainMenu");
+                    if (menuPrefab != null)
+                    {
+                        Instantiate(menuPrefab);
+                        break;
+                    }
+                    goto case "Beach";
                 case "Beach":
                 case "Jungle_Work":
                 case "Lighthouse":
@@ -75,6 +83,32 @@ namespace SunfallHaven.UI
         void Start()
         {
             AudioListener.volume = GameSaveSystem.LoadVolume(1f);
+            activeSceneName = SceneManager.GetActiveScene().name;
+            isMenu = activeSceneName == "MainMenu";
+
+            if (isMenu)
+            {
+                var menuController = FindFirstObjectByType<MainMenuController>();
+                if (menuController == null)
+                {
+                    var menuPrefab = Resources.Load<GameObject>("SunfallMainMenu");
+                    if (menuPrefab != null)
+                    {
+                        Instantiate(menuPrefab);
+                        menuController = FindFirstObjectByType<MainMenuController>();
+                    }
+                }
+                if (menuController != null)
+                {
+                    if (!FindFirstObjectByType<EventSystem>())
+                    {
+                        new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                    }
+                    gameObject.SetActive(false);
+                    return;
+                }
+            }
+
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var existingCanvas = GetComponentInChildren<Canvas>(true);
@@ -92,8 +126,6 @@ namespace SunfallHaven.UI
                 new GameObject("Interface Input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
             }
 
-            activeSceneName = SceneManager.GetActiveScene().name;
-            isMenu = activeSceneName == "MainMenu";
             bool loadedFromPrefab = title != null && hud != null;
 
             if (loadedFromPrefab)
@@ -145,8 +177,6 @@ namespace SunfallHaven.UI
                 if (resumeButton) resumeButton.onClick.AddListener(flow.ResumeGame);
                 if (restartButton) restartButton.onClick.AddListener(flow.RestartLevel);
                 if (pauseMenuButton) pauseMenuButton.onClick.AddListener(Menu);
-                if (replayButton) replayButton.onClick.AddListener(NewGame);
-                if (winMenuButton) winMenuButton.onClick.AddListener(Menu);
                 AttachHudOverlays();
             }
             else
@@ -154,6 +184,23 @@ namespace SunfallHaven.UI
                 BuildLevelPanels(activeSceneName);
                 ShowPage("HUD");
             }
+
+            if (activeSceneName == "Lighthouse")
+            {
+                var victoryPrefab = Resources.Load<GameObject>("SunfallVictory");
+                if (victoryPrefab && victoryPrefab.TryGetComponent<SunfallVictoryView>(out var victoryView))
+                {
+                    var view = Instantiate(victoryView, screen, false);
+                    view.gameObject.SetActive(false);
+                    if (victory) victory.gameObject.SetActive(false);
+                    victory = (RectTransform)view.transform;
+                    replayButton = view.ReplayButton;
+                    winMenuButton = view.MainMenuButton;
+                }
+            }
+
+            if (replayButton) replayButton.onClick.AddListener(NewGame);
+            if (winMenuButton) winMenuButton.onClick.AddListener(Menu);
 
             settingsPanel.SetAsLastSibling();
 
@@ -290,8 +337,8 @@ namespace SunfallHaven.UI
                 Label(card, "LIGHTHOUSE", .10f, .78f, .94f, .90f, 18, Gold);
                 Label(card, "Treasure found!", .10f, .54f, .94f, .78f, 54, Ivory);
                 Label(card, "The island’s treasure is yours.", .10f, .43f, .94f, .56f, 21, Ivory);
-                replayButton = ButtonAt(card, "Play again", .10f, .24f, .90f, .38f, NewGame);
-                winMenuButton = ButtonAt(card, "Main menu", .10f, .07f, .90f, .20f, Menu);
+                replayButton = ButtonAt(card, "Play again", .10f, .24f, .90f, .38f);
+                winMenuButton = ButtonAt(card, "Main menu", .10f, .07f, .90f, .20f);
                 return page;
             }
 

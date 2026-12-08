@@ -37,6 +37,9 @@ namespace SunfallHaven.UI.Editor
         static void SaveLayout(Scene scene,string path)
         {
             if(path != ScenePath || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            // The MainMenu scene still has an embedded legacy layout for the preview.
+            // Only generate the resource when it is missing so scene saves preserve prefab edits.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(LayoutPath)) return;
             var ui = Layout(scene);
             if(ui) PrefabUtility.SaveAsPrefabAsset(ui.gameObject,LayoutPath);
         }
@@ -58,6 +61,12 @@ namespace SunfallHaven.UI.Editor
         [MenuItem(Menu+"How to play")] static void Help()=>Show("How to play");
         [MenuItem(Menu+"HUD")] static void Hud()=>Show("HUD");
         [MenuItem(Menu+"Pause")] static void Pause()=>Show("Pause");
-        [MenuItem(Menu+"Victory")] static void Victory()=>Show("Victory");
+        [MenuItem(Menu+"Victory")]
+        static void Victory()
+        {
+            var prefab = Resources.Load<GameObject>("SunfallVictory");
+            if (prefab) AssetDatabase.OpenAsset(prefab);
+            else Show("Victory");
+        }
     }
 }
