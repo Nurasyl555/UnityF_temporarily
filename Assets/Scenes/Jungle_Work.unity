@@ -2822,6 +2822,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &203752133
@@ -4413,6 +4414,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &305765508
@@ -5577,6 +5579,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &357432679
@@ -6082,6 +6085,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &397047784
@@ -7245,6 +7249,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &497453488
@@ -7560,6 +7565,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &519676018
@@ -10340,6 +10346,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &661614081
@@ -12794,6 +12801,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &800498884
@@ -14191,6 +14199,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &874535814
@@ -14640,6 +14649,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &906342945
@@ -16805,6 +16815,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1049914178
@@ -18280,6 +18291,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1133160106
@@ -18579,6 +18591,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1142951973
@@ -18893,6 +18906,18 @@ PrefabInstance:
       propertyPath: jumpSound
       value: 
       objectReference: {fileID: 8300000, guid: b66f27d04dd2c42c9839c9fb8ff88756, type: 3}
+    - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: walkSpeed
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: jumpHeight
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
+      propertyPath: sprintSpeed
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: jumpAudioSource
       value: 
@@ -20626,6 +20651,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!4 &1295643425 stripped
@@ -21130,6 +21156,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1338603776
@@ -21378,6 +21405,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1361527366
@@ -21538,6 +21566,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1367549299
@@ -22611,6 +22640,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1440511130
@@ -23167,6 +23197,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1490313351
@@ -23362,6 +23393,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1501183868
@@ -23973,6 +24005,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1001 &1553418516
@@ -27792,6 +27825,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1 &1768764525 stripped
@@ -34390,6 +34424,7 @@ MonoBehaviour:
   cutPrompt: Press E to cut
   missingItemPrompt: Need Machete to cut
   countsTowardPortalGoal: 1
+  treeGroup: Default
   fallBeforeHide: 1
   fallDuration: 0.35
 --- !u!1 &2122312299 stripped
