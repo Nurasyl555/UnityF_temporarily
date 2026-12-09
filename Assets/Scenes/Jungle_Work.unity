@@ -19035,7 +19035,7 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: b66f27d04dd2c42c9839c9fb8ff88756, type: 3}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: walkSpeed
-      value: 10
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: jumpHeight
@@ -19043,7 +19043,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: sprintSpeed
-      value: 15
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: jumpAudioSource
