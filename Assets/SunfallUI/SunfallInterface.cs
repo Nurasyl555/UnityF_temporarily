@@ -47,7 +47,7 @@ namespace SunfallHaven.UI
         JunglePortal junglePortal;
         LighthouseBeacon lighthouseBeacon;
         LighthouseCampfire lighthouseCampfire;
-        LighthouseTimer lighthouseTimer;
+        LighthouseTimer levelTimer;
 
         float toastTimer;
         string activeSceneName;
@@ -169,10 +169,13 @@ namespace SunfallHaven.UI
             junglePortal = FindFirstObjectByType<JunglePortal>();
             lighthouseBeacon = FindFirstObjectByType<LighthouseBeacon>();
             lighthouseCampfire = FindFirstObjectByType<LighthouseCampfire>();
-            if (activeSceneName == "Lighthouse")
+            bool resetTimerOnRespawn = activeSceneName == "Beach" || activeSceneName == "Jungle_Work";
+            if (resetTimerOnRespawn || activeSceneName == "Lighthouse")
             {
-                lighthouseTimer = FindFirstObjectByType<LighthouseTimer>();
-                if (!lighthouseTimer) lighthouseTimer = gameObject.AddComponent<LighthouseTimer>();
+                levelTimer = FindFirstObjectByType<LighthouseTimer>();
+                if (!levelTimer) levelTimer = gameObject.AddComponent<LighthouseTimer>();
+                if (resetTimerOnRespawn && playerRespawn)
+                    playerRespawn.OnPlayerRespawned += levelTimer.ResetCountdown;
             }
 
             if (interaction) interaction.SetDebugPromptEnabled(false);
@@ -277,7 +280,7 @@ namespace SunfallHaven.UI
             equipmentText = GameplayLabel(equipment, "", .07f, .10f, .93f, .90f, 18,
                 SunfallGameplayTheme.Cream, center: true);
 
-            if (lighthouseTimer)
+            if (levelTimer)
             {
                 var timer = GameplayPanel(hud, "Timer", .789f, .787f, .972f, .867f);
                 timerText = GameplayLabel(timer, "", .07f, .12f, .93f, .88f, 22,
@@ -497,9 +500,9 @@ namespace SunfallHaven.UI
 
         void UpdateTimerDisplay()
         {
-            if (!timerText || !lighthouseTimer) return;
-            timerText.text = $"TIME  {lighthouseTimer.GetFormattedTime()}";
-            timerText.color = lighthouseTimer.RemainingSeconds <= 20f
+            if (!timerText || !levelTimer) return;
+            timerText.text = $"TIME  {levelTimer.GetFormattedTime()}";
+            timerText.color = levelTimer.RemainingSeconds <= 20f
                 ? (Color)new Color32(255, 143, 123, 255)
                 : SunfallGameplayTheme.Gold;
         }
@@ -691,7 +694,11 @@ namespace SunfallHaven.UI
             LighthouseBeacon.OnAnyBeaconActivated -= ShowAccentToast;
             PlayerRespawn.OnAnyRespawnBannerRequested -= ShowRespawnToast;
             IslandProgressionBarrier.OnAnyBarrierMessage -= ShowWarningToast;
-            if (playerRespawn) playerRespawn.OnWaterDeathRequested -= ShowWaterDeath;
+            if (playerRespawn)
+            {
+                playerRespawn.OnWaterDeathRequested -= ShowWaterDeath;
+                if (levelTimer) playerRespawn.OnPlayerRespawned -= levelTimer.ResetCountdown;
+            }
 
             if (!flow) return;
             flow.OnPauseChanged -= PauseChanged;

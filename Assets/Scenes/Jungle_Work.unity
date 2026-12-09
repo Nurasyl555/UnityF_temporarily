@@ -18169,6 +18169,133 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6817100722343630812, guid: aa09fe96f7e86984883ff3f110ca98ae, type: 3}
   m_PrefabInstance: {fileID: 544684412}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1118592540
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1118592543}
+  - component: {fileID: 1118592542}
+  - component: {fileID: 1118592541}
+  m_Layer: 0
+  m_Name: Directional Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1118592541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118592540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &1118592542
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118592540}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 1
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Intensity: 1
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &1118592543
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118592540}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.287652, y: 0.37443584, z: 0.064377174, w: 0.8791529}
+  m_LocalPosition: {x: -3269.11, y: 171, z: 46.42}
+  m_LocalScale: {x: 2.5, y: 2.5, z: 2.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 27.23, y: 51.452, z: 21.689}
 --- !u!1001 &1118645832
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18908,7 +19035,7 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: b66f27d04dd2c42c9839c9fb8ff88756, type: 3}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: walkSpeed
-      value: 10
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: jumpHeight
@@ -18916,7 +19043,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: sprintSpeed
-      value: 15
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 3665516279192750934, guid: cb305d58a92e6544e887c2d9ea5d48de, type: 3}
       propertyPath: jumpAudioSource
@@ -27360,6 +27487,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f331e57548b4be949b3a667c547a0ef8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Respawn.HazardZone
+  isWater: 0
 --- !u!65 &1734003944
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -35139,6 +35267,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1118592543}
   - {fileID: 509054163}
   - {fileID: 1901561031}
   - {fileID: 1816959879}

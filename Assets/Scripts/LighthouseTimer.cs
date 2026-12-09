@@ -1,12 +1,10 @@
-using SunfallHaven.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace SunfallHaven.Core
 {
     /// <summary>
-    /// Overall countdown timer for the Lighthouse level (default 2 minutes).
-    /// Restarts the Lighthouse scene if time runs out before opening the treasure chest.
+    /// Counts down the current level and restarts it when time runs out.
     /// </summary>
     public class LighthouseTimer : MonoBehaviour
     {
@@ -22,8 +20,24 @@ namespace SunfallHaven.Core
 
         private void Awake()
         {
-            RemainingSeconds = timeLimitSeconds;
+            switch (gameObject.scene.name)
+            {
+                case "Beach":
+                    timeLimitSeconds = 160f;
+                    break;
+                case "Jungle_Work":
+                    timeLimitSeconds = 140f;
+                    break;
+            }
+
+            ResetCountdown();
             flowManager = FindFirstObjectByType<GameFlowManager>();
+        }
+
+        public void ResetCountdown()
+        {
+            RemainingSeconds = timeLimitSeconds;
+            HasExpired = false;
         }
 
         private void Update()
@@ -48,7 +62,7 @@ namespace SunfallHaven.Core
             if (RemainingSeconds <= 0f)
             {
                 HasExpired = true;
-                Debug.Log("[LighthouseTimer] Time expired! Restarting Lighthouse.");
+                Debug.Log($"[Timer] Time expired! Restarting {gameObject.scene.name}.");
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
