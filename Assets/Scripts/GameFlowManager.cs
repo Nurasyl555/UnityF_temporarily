@@ -135,9 +135,12 @@ namespace SunfallHaven.Core
 
         public void StartNewGame()
         {
-            GameSaveSystem.ClearAllSaves();
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(firstLevelSceneName);
+            SunfallHaven.UI.ExplorerSelection.Open(() =>
+            {
+                GameSaveSystem.ClearAllSaves();
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(firstLevelSceneName);
+            });
         }
 
         public void RestartLevel()

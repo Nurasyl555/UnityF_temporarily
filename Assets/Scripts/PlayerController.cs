@@ -30,7 +30,8 @@ namespace SunfallHaven.Player
 
         [Header("Jump Sound")]
         [SerializeField] private AudioSource jumpAudioSource;
-        [SerializeField] private AudioClip jumpSound;
+        [SerializeField] private AudioClip jumpSound; // Male jump sound
+        [SerializeField] private AudioClip femaleJumpSound; // Female jump sound
 
         private CharacterController controller;
         private Animator animator;
@@ -54,6 +55,7 @@ namespace SunfallHaven.Player
         {
             controller = GetComponent<CharacterController>();
             animator = GetComponentInChildren<Animator>();
+            if (ExplorerOptions.UsesWoman && animator) EquipWomanModel();
 
             if (cameraTransform == null && Camera.main != null)
             {
@@ -61,6 +63,31 @@ namespace SunfallHaven.Player
             }
 
             CacheAnimatorParameters();
+        }
+
+        private void EquipWomanModel()
+        {
+            var options = ExplorerOptions.Load();
+            if (!options || !options.womanModel) return;
+
+            var original = animator.transform;
+            var model = Instantiate(options.womanModel, original.parent, false);
+            var replacement = model.GetComponent<Animator>();
+            if (!replacement || !replacement.isHuman || original == transform)
+            {
+                Destroy(model);
+                return;
+            }
+
+            model.transform.SetLocalPositionAndRotation(original.localPosition, original.localRotation);
+            model.transform.localScale = original.localScale;
+            replacement.runtimeAnimatorController = animator.runtimeAnimatorController;
+            replacement.applyRootMotion = animator.applyRootMotion;
+            replacement.speed = animator.speed;
+            var equipment = GetComponent<PlayerMacheteDisplay>();
+            if (equipment) equipment.AttachToHand(replacement.GetBoneTransform(HumanBodyBones.RightHand));
+            original.gameObject.SetActive(false);
+            animator = replacement;
         }
 
         public void ResetVerticalVelocity()
@@ -148,9 +175,13 @@ if (canCoyoteJump && hasBufferedJump)
         animator.SetTrigger(JumpHash);
     }
 
-    if (jumpAudioSource != null && jumpSound != null)
+    AudioClip selectedJumpSound = ExplorerOptions.UsesWoman && femaleJumpSound != null
+        ? femaleJumpSound
+        : jumpSound;
+
+    if (jumpAudioSource != null && selectedJumpSound != null)
     {
-        jumpAudioSource.PlayOneShot(jumpSound);
+        jumpAudioSource.PlayOneShot(selectedJumpSound);
     }
 }
 

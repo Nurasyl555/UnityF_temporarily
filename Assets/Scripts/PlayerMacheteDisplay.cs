@@ -60,6 +60,11 @@ namespace SunfallHaven.Player
             }
         }
 
+        public void AttachToHand(Transform hand)
+        {
+            if (macheteInHand && hand) macheteInHand.transform.SetParent(hand, false);
+        }
+
         public void RefreshVisual()
         {
             if (macheteInHand == null)

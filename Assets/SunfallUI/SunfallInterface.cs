@@ -707,8 +707,11 @@ namespace SunfallHaven.UI
 
         static void NewGame()
         {
-            GameSaveSystem.ClearAllSaves();
-            Load("Beach");
+            ExplorerSelection.Open(() =>
+            {
+                GameSaveSystem.ClearAllSaves();
+                Load("Beach");
+            });
         }
 
         static void ContinueGame()

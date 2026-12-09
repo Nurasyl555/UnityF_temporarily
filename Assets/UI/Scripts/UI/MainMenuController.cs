@@ -185,6 +185,11 @@ namespace SunfallHaven.UI
 
         private void OnPlay()
         {
+            ExplorerSelection.Open(BeginNewGame, playButton ? playButton.gameObject : null);
+        }
+
+        private void BeginNewGame()
+        {
             GameSaveSystem.ClearAllSaves();
             SaveSystemManager.DeleteSave();
             StartGame(newGameScene);
@@ -206,9 +211,7 @@ namespace SunfallHaven.UI
         {
             if (confirmationModal == null)
             {
-                GameSaveSystem.ClearAllSaves();
-                SaveSystemManager.DeleteSave();
-                StartGame(newGameScene);
+                OpenNewGameSelection();
                 return;
             }
 
@@ -221,12 +224,12 @@ namespace SunfallHaven.UI
                 "Start a New Adventure?",
                 "Your current journey will be washed away by the tide and can't be recovered." + progress,
                 "Start Fresh",
-                () =>
-                {
-                    GameSaveSystem.ClearAllSaves();
-                    SaveSystemManager.DeleteSave();
-                    StartGame(newGameScene);
-                });
+                OpenNewGameSelection);
+        }
+
+        private void OpenNewGameSelection()
+        {
+            ExplorerSelection.Open(BeginNewGame, newGameButton ? newGameButton.gameObject : null);
         }
 
         private void OpenSettings()
