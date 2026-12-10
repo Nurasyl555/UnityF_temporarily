@@ -48,6 +48,15 @@ namespace SunfallHaven.UI
         [Tooltip("Expose MasterVolume / MusicVolume / SFXVolume params on the mixer to use it.")]
         [SerializeField] private AudioMixer audioMixer;
 
+        private GameFlowManager pausedGame;
+
+        public void BindPausedGame(GameFlowManager game)
+        {
+            pausedGame = game;
+            // Above the gameplay HUD, below the explorer picker and the loading curtain.
+            GetComponent<Canvas>().sortingOrder = short.MaxValue - 2;
+        }
+
         private void Awake()
         {
             EnsureEventSystem();
@@ -123,7 +132,7 @@ namespace SunfallHaven.UI
 
         private void Start()
         {
-            Time.timeScale = 1f;
+            if (!pausedGame) Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             if (audioMixer != null) SettingsManager.BindMixer(audioMixer);
@@ -152,33 +161,24 @@ namespace SunfallHaven.UI
             else if (creditsPanel != null && creditsPanel.IsVisible) CloseCredits();
         }
 
-        /// <summary>Shows CONTINUE + NEW GAME when a save exists, otherwise PLAY.</summary>
         public void RefreshPlayFlow()
         {
-            bool hasGameSave = GameSaveSystem.HasSavedProgress();
-            SaveData save = SaveSystemManager.Load();
-            bool hasSave = hasGameSave || save != null;
+            bool canContinue = pausedGame != null;
+            SetActive(continueButton, canContinue);
+            SetActive(newGameButton, canContinue);
+            SetActive(playButton, !canContinue);
+            if (continueBadge) continueBadge.text = canContinue ? GetProgressSummary() : string.Empty;
 
-            SetActive(continueButton, hasSave);
-            SetActive(newGameButton, hasSave);
-            SetActive(playButton, !hasSave);
-
-            if (continueBadge != null) continueBadge.text = hasSave ? GetProgressSummary(hasGameSave, save) : string.Empty;
-
-            Button primary = hasSave ? continueButton : playButton;
-            if (mainPanel != null && primary != null) mainPanel.FirstSelected = primary.gameObject;
+            Button primary = canContinue ? continueButton : playButton;
+            if (mainPanel && primary) mainPanel.FirstSelected = primary.gameObject;
         }
 
-        private string GetProgressSummary(bool hasGameSave, SaveData legacySave)
+        private string GetProgressSummary()
         {
-            if (hasGameSave)
-            {
-                string lastScene = GameSaveSystem.LoadLastScene(newGameScene);
-                string zone = lastScene == "Jungle_Work" ? "Whispering Jungle" : lastScene;
-                int items = GameSaveSystem.LoadItems().Count;
-                return items > 0 ? $"{zone}  ·  {items} {(items == 1 ? "item" : "items")}" : zone;
-            }
-            return legacySave != null ? SaveSystemManager.GetSummary(legacySave) : string.Empty;
+            string scene = pausedGame.gameObject.scene.name;
+            string zone = scene == "Jungle_Work" ? "Whispering Jungle" : scene;
+            int items = GameSaveSystem.LoadItems().Count;
+            return items > 0 ? $"{zone}  ·  {items} {(items == 1 ? "item" : "items")}" : zone;
         }
 
         #region Button handlers
@@ -197,14 +197,8 @@ namespace SunfallHaven.UI
 
         private void OnContinue()
         {
-            if (GameSaveSystem.HasSavedProgress())
-            {
-                StartGame(GameSaveSystem.LoadLastScene(newGameScene));
-                return;
-            }
-            SaveData save = SaveSystemManager.Load();
-            string scene = save != null && !string.IsNullOrEmpty(save.sceneName) ? save.sceneName : newGameScene;
-            StartGame(scene);
+            if (!pausedGame || SceneLoader.IsLoading) return;
+            pausedGame.ResumeFromMainMenu();
         }
 
         private void OnNewGame()
@@ -215,7 +209,7 @@ namespace SunfallHaven.UI
                 return;
             }
 
-            string summary = GetProgressSummary(GameSaveSystem.HasSavedProgress(), SaveSystemManager.Load());
+            string summary = pausedGame ? GetProgressSummary() : string.Empty;
             string progress = !string.IsNullOrEmpty(summary)
                 ? $"\n<size=80%><color=#FFD166>{summary}</color></size>"
                 : string.Empty;

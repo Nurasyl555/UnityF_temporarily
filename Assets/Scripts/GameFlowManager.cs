@@ -1,5 +1,6 @@
 using System;
 using SunfallHaven.Saving;
+using SunfallHaven.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -31,6 +32,8 @@ namespace SunfallHaven.Core
         public bool IsDefeated { get; private set; }
 
         private GUIStyle overlayStyle;
+        private MainMenuController pauseMenu;
+        private SunfallInterface gameplayUI;
 
         private void Start()
         {
@@ -47,7 +50,7 @@ namespace SunfallHaven.Core
 
         private void Update()
         {
-            if (IsVictory || IsDefeated)
+            if (pauseMenu || IsVictory || IsDefeated)
             {
                 return;
             }
@@ -151,8 +154,32 @@ namespace SunfallHaven.Core
 
         public void LoadMainMenu()
         {
+            if (pauseMenu || SceneLoader.IsLoading) return;
+
+            var prefab = Resources.Load<MainMenuController>("SunfallMainMenu");
+            if (prefab)
+            {
+                SetPaused(true);
+                gameplayUI = FindFirstObjectByType<SunfallInterface>();
+                if (gameplayUI) gameplayUI.SetMenuCover(true);
+                if (pausePanel) pausePanel.SetActive(false);
+                pauseMenu = Instantiate(prefab);
+                pauseMenu.BindPausedGame(this);
+                return;
+            }
+
             Time.timeScale = 1f;
             SceneManager.LoadScene(mainMenuSceneName);
+        }
+
+        public void ResumeFromMainMenu()
+        {
+            if (!pauseMenu) return;
+            pauseMenu.gameObject.SetActive(false);
+            Destroy(pauseMenu.gameObject);
+            pauseMenu = null;
+            if (gameplayUI) gameplayUI.SetMenuCover(false);
+            ResumeGame();
         }
 
         public void QuitGame()
@@ -169,7 +196,7 @@ namespace SunfallHaven.Core
 
         private void OnGUI()
         {
-            if (!showDebugOverlay)
+            if (pauseMenu || !showDebugOverlay)
             {
                 return;
             }

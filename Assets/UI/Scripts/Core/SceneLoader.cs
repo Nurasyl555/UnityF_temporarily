@@ -78,7 +78,6 @@ namespace SunfallHaven.Core
         private IEnumerator LoadRoutine(string sceneName)
         {
             IsLoading = true;
-            Time.timeScale = 1f;
             curtainGroup.blocksRaycasts = true;
             SetProgress(0f);
 
@@ -102,6 +101,7 @@ namespace SunfallHaven.Core
             }
 
             SetProgress(1f);
+            Time.timeScale = 1f;
             op.allowSceneActivation = true;
             while (!op.isDone) yield return null;
 

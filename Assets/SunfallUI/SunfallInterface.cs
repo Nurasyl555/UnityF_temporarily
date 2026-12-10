@@ -444,16 +444,7 @@ namespace SunfallHaven.UI
             Label(card, "Sunfall Haven", .10f, .66f, .94f, .84f, 50, Ivory);
             Label(card, "Follow the island trail to the lighthouse.", .10f, .58f, .94f, .67f, 20, Ivory);
 
-            startButton = ButtonAt(card, "New Game", .10f, .45f, .90f, .55f, NewGame);
-
-            bool hasSave = GameSaveSystem.HasSavedProgress();
-            var continueBtn = ButtonAt(card, "Continue", .10f, .34f, .90f, .44f, ContinueGame);
-            continueBtn.interactable = hasSave;
-            if (!hasSave)
-            {
-                continueBtn.GetComponent<Image>().color = new Color32(130, 120, 95, 160);
-            }
-
+            startButton = ButtonAt(card, "Play", .10f, .45f, .90f, .55f, NewGame);
             ButtonAt(card, "Settings", .10f, .23f, .90f, .33f, OpenSettings);
             helpButton = ButtonAt(card, "How to play", .10f, .12f, .90f, .22f, () => { if (book) book.gameObject.SetActive(true); });
             ButtonAt(card, "Quit", .10f, .02f, .90f, .105f, QuitGame);
@@ -714,13 +705,25 @@ namespace SunfallHaven.UI
             });
         }
 
-        static void ContinueGame()
+        public void SetMenuCover(bool covered)
         {
-            string targetScene = GameSaveSystem.LoadLastScene("Beach");
-            Load(targetScene);
+            if (!screen) return;
+            if (!screen.TryGetComponent<CanvasGroup>(out var group))
+                group = screen.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = covered ? 0f : 1f;
+            group.interactable = group.blocksRaycasts = !covered;
+            if (covered || !EventSystem.current) return;
+            if (flow.IsDefeated && waterRetryButton)
+                EventSystem.current.SetSelectedGameObject(waterRetryButton.gameObject);
+            else if (flow.IsVictory && replayButton)
+                EventSystem.current.SetSelectedGameObject(replayButton.gameObject);
         }
 
-        static void Menu() => Load("MainMenu");
+        void Menu()
+        {
+            if (flow) flow.LoadMainMenu();
+            else Load("MainMenu");
+        }
 
         static void Load(string scene)
         {

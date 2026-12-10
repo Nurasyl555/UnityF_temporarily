@@ -3808,6 +3808,10 @@ PrefabInstance:
       value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 7408326604387727518, guid: b68e137756e789844a1b06e7ee8703ef, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7408326604387727518, guid: b68e137756e789844a1b06e7ee8703ef, type: 3}
       propertyPath: m_Name
       value: pistol
       objectReference: {fileID: 0}
