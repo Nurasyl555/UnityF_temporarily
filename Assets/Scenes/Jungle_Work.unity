@@ -7074,7 +7074,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!4 &464901515 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7985502902848588192, guid: 3fc0673b36319a746a5eb5c7f04048e1, type: 3}
@@ -11117,7 +11118,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!1001 &717398464
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21829,7 +21831,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!1001 &1379924641
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23381,7 +23384,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!1 &1497568990 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2585924407576788312, guid: 4d847ca06f66b47f0a451c536bfda832, type: 3}
@@ -26637,7 +26641,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!1001 &1709410399
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27915,7 +27920,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!4 &1769370404 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4324043994848735839, guid: 2ac7d000ec75dc2408ef836c5df9f78c, type: 3}
@@ -29331,7 +29337,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!1001 &1846325565
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30467,7 +30474,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: cffa3254f60284496a8b9290ce8ba737, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.25
+  m_Volume: 0.19
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -34519,7 +34526,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb98ccc9e45e44a42a2475e80d89424e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Interaction.TrapWhiteTree
-  promptText: Press E to cut
+  shelterRadius: 10
+  heightTolerance: 6
 --- !u!1001 &2133660866
 PrefabInstance:
   m_ObjectHideFlags: 0

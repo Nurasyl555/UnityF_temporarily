@@ -276,6 +276,13 @@ namespace SunfallHaven.UI
             GameplayLabel(goal, "OBJECTIVE", .045f, .65f, .955f, .92f, 14, SunfallGameplayTheme.Gold, heading: true);
             objectiveText = GameplayLabel(goal, "", .045f, .10f, .955f, .62f, 19, SunfallGameplayTheme.Cream);
 
+            if (activeSceneName == "Jungle_Work")
+            {
+                var hint = GameplayPanel(hud, "Predator Shelter Hint", .028f, .69f, .47f, .755f);
+                GameplayLabel(hint, "Small white fir trees protect you from predators.",
+                    .045f, .08f, .955f, .92f, 18, SunfallGameplayTheme.Cream);
+            }
+
             var equipment = GameplayPanel(hud, "Equipment", .739f, .882f, .972f, .957f);
             equipmentText = GameplayLabel(equipment, "", .07f, .10f, .93f, .90f, 18,
                 SunfallGameplayTheme.Cream, center: true);
@@ -536,7 +543,7 @@ namespace SunfallHaven.UI
                 }
 
                 objectiveText.text = cutCount < totalCount
-                    ? $"Cut path trees ({cutCount}/{totalCount}), hide by small white pines"
+                    ? $"Cut path trees ({cutCount}/{totalCount})"
                     : "Cross the bridge to the Lighthouse portal";
             }
             else if (activeSceneName == "Lighthouse")

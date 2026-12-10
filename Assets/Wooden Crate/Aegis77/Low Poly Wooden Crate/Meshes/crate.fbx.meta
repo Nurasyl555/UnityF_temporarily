@@ -1,7 +1,14 @@
 fileFormatVersion: 2
 guid: ebf5592d837d64a4cad6371dc9527e3e
+AssetOrigin:
+  serializedVersion: 1
+  productId: 308305
+  packageName: Low Poly Wooden Crate
+  packageVersion: 1.0
+  assetPath: Assets/Game Assets/Aegis77/Low Poly Wooden Crate/Meshes/crate.fbx
+  uploadId: 724913
 ModelImporter:
-  serializedVersion: 22200
+  serializedVersion: 24300
   internalIDToNameTable: []
   externalObjects: {}
   materials:
@@ -9,6 +16,7 @@ ModelImporter:
     materialName: 0
     materialSearch: 1
     materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
@@ -16,8 +24,6 @@ ModelImporter:
     optimizeGameObjects: 0
     removeConstantScaleCurves: 0
     motionNodeName: 
-    rigImportErrors: 
-    rigImportWarnings: 
     animationImportErrors: 
     animationImportWarnings: 
     animationRetargetingWarnings: 
@@ -32,7 +38,7 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages:
     - 0.25
@@ -60,6 +66,9 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
@@ -109,10 +118,3 @@ ModelImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 308305
-  packageName: Low Poly Wooden Crate
-  packageVersion: 1.0
-  assetPath: Assets/Game Assets/Aegis77/Low Poly Wooden Crate/Meshes/crate.fbx
-  uploadId: 724913

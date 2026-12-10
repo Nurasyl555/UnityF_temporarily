@@ -107,6 +107,15 @@ namespace SunfallHaven.Environment
                 return;
             }
             instance = NavMesh.AddNavMeshData(ground);
+            if (!Player.TryGetComponent<NavMeshObstacle>(out _))
+            {
+                var obstacle = Player.gameObject.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Capsule;
+                obstacle.center = Player.center;
+                obstacle.height = Player.height;
+                obstacle.radius = Player.radius;
+                obstacle.carving = false;
+            }
             if (wolf) AddHunter(wolf, true);
             if (bear) AddHunter(bear, false);
         }
