@@ -56,7 +56,8 @@ namespace SunfallHaven.Environment
             Vector2 treeXZ = new Vector2(treeCenter.x, treeCenter.z);
             Vector2 playerXZ = new Vector2(playerPos.x, playerPos.z);
 
-            if (Vector2.Distance(treeXZ, playerXZ) <= deathRadius)
+            if (Vector2.Distance(treeXZ, playerXZ) <= deathRadius &&
+                !SunfallHaven.Interaction.TrapWhiteTree.Shelters(playerTransform))
             {
                 playerRespawn.Respawn();
             }

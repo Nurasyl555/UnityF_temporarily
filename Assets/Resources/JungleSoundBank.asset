@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28e001a9cf2453a1b1b4ad06e5676f35, type: 3}
+  m_Name: JungleSoundBank
+  m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Environment.JungleSoundBank
+  bearStep: {fileID: 8300000, guid: 08d5195537ab54b18aead42a34dbf95e, type: 3}
+  wolfStep: {fileID: 8300000, guid: a1a24733176358f5930de3ac4e434d52, type: 3}
+  wolfVoice: {fileID: 8300000, guid: 4a0eb3239de959d1ac9dbb656107ca04, type: 3}
+  bearVoice: {fileID: 8300000, guid: 04e2574e5db73403db6eb70cda01e007, type: 3}
+  bearAttack: {fileID: 8300000, guid: a6b7f99d4c721432ea9d154bf8fc04bc, type: 3}
+  wolfAttack: {fileID: 8300000, guid: c3642fad1285e4f2490fa0c32bc2e198, type: 3}

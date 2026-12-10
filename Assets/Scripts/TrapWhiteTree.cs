@@ -1,46 +1,29 @@
-using SunfallHaven.Respawn;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SunfallHaven.Interaction
 {
-    /// <summary>
-    /// Small white pine trap in Jungle.
-    /// Walking near it is completely safe, but trying to cut it with E kills the player and respawns at JungleStart.
-    /// </summary>
-    public class TrapWhiteTree : MonoBehaviour, IInteractable
+    // Existing small white trees in Jungle_Work already have this component.
+    public class TrapWhiteTree : MonoBehaviour
     {
-        [Header("Trap Prompt")]
-        [SerializeField] private string promptText = "Press E to cut";
+        [SerializeField, Min(0f)] private float shelterRadius = 10f;
+        [SerializeField, Min(0f)] private float heightTolerance = 6f;
+        private static readonly List<TrapWhiteTree> activeTrees = new List<TrapWhiteTree>();
 
-        private void Awake()
+        private void OnEnable() => activeTrees.Add(this);
+        private void OnDisable() => activeTrees.Remove(this);
+
+        public static bool Shelters(Transform player)
         {
-            if (GetComponentInChildren<Collider>(true) == null)
+            foreach (var tree in activeTrees)
             {
-                CapsuleCollider fallback = gameObject.AddComponent<CapsuleCollider>();
-                fallback.center = new Vector3(0f, 1.8f, 0f);
-                fallback.radius = 0.9f;
-                fallback.height = 4f;
+                if (!tree || tree.gameObject.scene != player.gameObject.scene) continue;
+                Vector3 offset = player.position - tree.transform.position;
+                if (Mathf.Abs(offset.y) <= tree.heightTolerance &&
+                    offset.x * offset.x + offset.z * offset.z <= tree.shelterRadius * tree.shelterRadius)
+                    return true;
             }
-        }
-
-        public string GetInteractionPrompt(GameObject interactor)
-        {
-            return promptText;
-        }
-
-        public bool CanInteract(GameObject interactor)
-        {
-            return true;
-        }
-
-        public void Interact(GameObject interactor)
-        {
-            PlayerRespawn respawn = interactor != null ? interactor.GetComponent<PlayerRespawn>() : null;
-            if (respawn != null)
-            {
-                Debug.Log($"[Jungle] Player tried to cut trap white tree: {gameObject.name}");
-                respawn.Respawn();
-            }
+            return false;
         }
     }
 }

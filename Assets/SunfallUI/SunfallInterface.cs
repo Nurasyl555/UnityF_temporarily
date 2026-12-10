@@ -536,7 +536,7 @@ namespace SunfallHaven.UI
                 }
 
                 objectiveText.text = cutCount < totalCount
-                    ? $"Cut path trees ({cutCount}/{totalCount}), avoid white pines"
+                    ? $"Cut path trees ({cutCount}/{totalCount}), hide by small white pines"
                     : "Cross the bridge to the Lighthouse portal";
             }
             else if (activeSceneName == "Lighthouse")
