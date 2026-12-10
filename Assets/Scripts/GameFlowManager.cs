@@ -156,6 +156,7 @@ namespace SunfallHaven.Core
         {
             if (pauseMenu || SceneLoader.IsLoading) return;
 
+            // Finishing the adventure returns to the standalone menu.
             if (IsVictory)
             {
                 SceneLoader.Load(mainMenuSceneName);

@@ -849,21 +849,6 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  - m_Index: 334
-    m_Metrics:
-      m_Width: 83.96875
-      m_Height: 67.5
-      m_HorizontalBearingX: 0.265625
-      m_HorizontalBearingY: 67.5
-      m_HorizontalAdvance: 84.59375
-    m_GlyphRect:
-      m_X: 854
-      m_Y: 277
-      m_Width: 85
-      m_Height: 68
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
   - m_Index: 983
     m_Metrics:
       m_Width: 22.328125
@@ -876,6 +861,21 @@ MonoBehaviour:
       m_Y: 188
       m_Width: 23
       m_Height: 69
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 334
+    m_Metrics:
+      m_Width: 83.96875
+      m_Height: 67.5
+      m_HorizontalBearingX: 0.265625
+      m_HorizontalBearingY: 67.5
+      m_HorizontalAdvance: 84.59375
+    m_GlyphRect:
+      m_X: 854
+      m_Y: 277
+      m_Width: 85
+      m_Height: 68
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
@@ -1061,12 +1061,12 @@ MonoBehaviour:
     m_GlyphIndex: 323
     m_Scale: 1
   - m_ElementType: 1
-    m_Unicode: 89
-    m_GlyphIndex: 334
-    m_Scale: 1
-  - m_ElementType: 1
     m_Unicode: 33
     m_GlyphIndex: 983
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 89
+    m_GlyphIndex: 334
     m_Scale: 1
   m_AtlasTextures:
   - {fileID: -3942321450711220834}
@@ -1255,14 +1255,14 @@ MonoBehaviour:
     m_Y: 265
     m_Width: 142
     m_Height: 87
-  - m_X: 844
-    m_Y: 267
-    m_Width: 104
-    m_Height: 87
   - m_X: 981
     m_Y: 178
     m_Width: 42
     m_Height: 88
+  - m_X: 844
+    m_Y: 267
+    m_Width: 104
+    m_Height: 87
   m_FreeGlyphRects:
   - m_X: 96
     m_Y: 34
@@ -1376,6 +1376,18 @@ MonoBehaviour:
     m_Y: 348
     m_Width: 219
     m_Height: 675
+  - m_X: 1009
+    m_Y: 0
+    m_Width: 14
+    m_Height: 178
+  - m_X: 993
+    m_Y: 91
+    m_Width: 30
+    m_Height: 87
+  - m_X: 981
+    m_Y: 266
+    m_Width: 42
+    m_Height: 757
   - m_X: 483
     m_Y: 354
     m_Width: 540
@@ -1392,18 +1404,6 @@ MonoBehaviour:
     m_Y: 265
     m_Width: 49
     m_Height: 2
-  - m_X: 1009
-    m_Y: 0
-    m_Width: 14
-    m_Height: 178
-  - m_X: 993
-    m_Y: 91
-    m_Width: 30
-    m_Height: 87
-  - m_X: 981
-    m_Y: 266
-    m_Width: 42
-    m_Height: 757
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []
     m_LigatureSubstitutionRecords:

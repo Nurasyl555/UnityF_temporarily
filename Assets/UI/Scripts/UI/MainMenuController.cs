@@ -190,9 +190,14 @@ namespace SunfallHaven.UI
 
         private void BeginNewGame()
         {
+            ClearJourney();
+            StartGame(newGameScene);
+        }
+
+        private static void ClearJourney()
+        {
             GameSaveSystem.ClearAllSaves();
             SaveSystemManager.DeleteSave();
-            StartGame(newGameScene);
         }
 
         private void OnContinue()
@@ -223,7 +228,13 @@ namespace SunfallHaven.UI
 
         private void OpenNewGameSelection()
         {
-            ExplorerSelection.Open(BeginNewGame, newGameButton ? newGameButton.gameObject : null);
+            if (SceneLoader.IsLoading) return;
+
+            // Confirming Start Fresh ends the paused journey. The save change refreshes the menu to Play.
+            pausedGame = null;
+            ClearJourney();
+            Debug.Log("[Sunfall] Start Fresh confirmed. Back returns to Play.");
+            ExplorerSelection.Open(() => StartGame(newGameScene), playButton ? playButton.gameObject : null);
         }
 
         private void OpenSettings()
