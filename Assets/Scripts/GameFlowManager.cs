@@ -156,6 +156,12 @@ namespace SunfallHaven.Core
         {
             if (pauseMenu || SceneLoader.IsLoading) return;
 
+            if (IsVictory)
+            {
+                SceneLoader.Load(mainMenuSceneName);
+                return;
+            }
+
             var prefab = Resources.Load<MainMenuController>("SunfallMainMenu");
             if (prefab)
             {
