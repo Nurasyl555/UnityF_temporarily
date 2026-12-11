@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using SunfallHaven.Interaction;
 using SunfallHaven.Core;
@@ -17,6 +18,12 @@ namespace SunfallHaven.Environment
         private NavMeshData ground;
         private NavMeshDataInstance instance;
         private bool restarting;
+        private readonly List<JunglePredator> hunters = new List<JunglePredator>(2);
+        private readonly List<(CuttableTree tree, NavMeshObstacle obstacle)> gates = new List<(CuttableTree, NavMeshObstacle)>();
+        private readonly List<(Vector3 center, float radius)> trunks = new List<(Vector3, float)>();
+        private PlayerRespawn respawn;
+        private AudioListener cameraListener;
+        private Transform ears;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -69,6 +76,7 @@ namespace SunfallHaven.Environment
                     continue;
                 }
                 if (!col || col.gameObject.scene != scene || col.isTrigger ||
+                    col.GetComponentInParent<CuttableTree>() ||
                     col.transform.IsChildOf(Player.transform) ||
                     (wolf && col.transform.IsChildOf(wolf)) || (bear && col.transform.IsChildOf(bear)))
                 {
@@ -94,8 +102,9 @@ namespace SunfallHaven.Environment
                     area = 0
                 });
             }
+            AddTrunks(scene, bounds, sources);
             var settings = NavMesh.GetSettingsByID(0);
-            settings.agentRadius = 1.2f;
+            settings.agentRadius = 2.1f;
             settings.agentHeight = 2.8f;
             settings.agentClimb = 0.7f;
             settings.overrideVoxelSize = true;
@@ -118,6 +127,20 @@ namespace SunfallHaven.Environment
             }
             if (wolf) AddHunter(wolf, true);
             if (bear) AddHunter(bear, false);
+            if (hunters.Count == 0) return;
+            respawn = Player.GetComponent<PlayerRespawn>();
+            if (respawn) respawn.OnPlayerRespawned += ResetHunters;
+
+            var camera = Camera.main;
+            if (camera && camera.gameObject.scene == scene &&
+                camera.TryGetComponent(out cameraListener) && cameraListener.enabled)
+            {
+                cameraListener.enabled = false;
+                ears = new GameObject("Jungle Listener").transform;
+                ears.SetParent(transform, false);
+                PositionListener();
+                ears.gameObject.AddComponent<AudioListener>();
+            }
         }
 
         private void AddHunter(Transform model, bool wolf)
@@ -134,6 +157,94 @@ namespace SunfallHaven.Environment
             model.localPosition = Vector3.zero;
             var hunter = driver.AddComponent<JunglePredator>();
             hunter.Initialize(this, model, wolf);
+            hunters.Add(hunter);
+        }
+
+        private void PositionListener()
+        {
+            Bounds player = Player.bounds;
+            ears.SetPositionAndRotation(player.center + Vector3.up * (player.extents.y * 0.45f),
+                cameraListener.transform.rotation);
+        }
+
+        private void LateUpdate()
+        {
+            if (ears && Player && cameraListener) PositionListener();
+            foreach (var gate in gates)
+            {
+                if (!gate.obstacle) continue;
+                bool standing = gate.tree && gate.tree.isActiveAndEnabled && !gate.tree.IsCut;
+                if (gate.obstacle.enabled != standing) gate.obstacle.enabled = standing;
+            }
+        }
+
+        private void AddTrunks(Scene scene, Bounds bounds, List<NavMeshBuildSource> sources)
+        {
+            // Most forest prefabs have a trunk mesh and separate leaf meshes, with no physics collider.
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var tree in root.GetComponentsInChildren<Transform>())
+            {
+                var cut = tree.GetComponent<CuttableTree>();
+                if (!cut && !tree.name.StartsWith("Tree_", System.StringComparison.OrdinalIgnoreCase) &&
+                    !tree.GetComponent<DeadlyWhiteTree>() && !tree.GetComponent<TrapWhiteTree>()) continue;
+                if (!bounds.Contains(tree.position)) continue;
+                var trunk = tree.GetComponent<Renderer>();
+                float radius = trunk ? Mathf.Clamp(trunk.bounds.size.y * 0.065f, 0.85f, 3.6f) : 1.5f;
+                Vector3 center = tree.position + Vector3.up * 4f;
+                if (cut)
+                {
+                    // These holes must reopen when trees fall and close again on respawn.
+                    var gate = new GameObject("Path Tree Obstacle");
+                    gate.transform.SetParent(transform, false);
+                    gate.transform.position = center;
+                    var obstacle = gate.AddComponent<NavMeshObstacle>();
+                    obstacle.shape = NavMeshObstacleShape.Capsule;
+                    obstacle.height = 20f;
+                    obstacle.radius = radius + 3f;
+                    obstacle.carving = true;
+                    obstacle.carveOnlyStationary = false;
+                    obstacle.enabled = !cut.IsCut;
+                    gates.Add((cut, obstacle));
+                    continue;
+                }
+                trunks.Add((center, radius));
+                float width = (radius + 2.1f) * 2f;
+                sources.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.ModifierBox,
+                    transform = Matrix4x4.TRS(center, Quaternion.identity, Vector3.one),
+                    size = new Vector3(width, 20f, width),
+                    area = 1
+                });
+            }
+        }
+
+        public bool TrunkBlocks(Vector3 from, Vector3 to)
+        {
+            // Decorative trees have no collider for a physics ray to hit.
+            Vector3 segment = Vector3.ProjectOnPlane(to - from, Vector3.up);
+            float lengthSquared = Mathf.Max(0.001f, segment.sqrMagnitude);
+            foreach (var trunk in trunks)
+            {
+                if (Mathf.Abs(from.y - trunk.center.y) > 10f) continue;
+                Vector3 delta = Vector3.ProjectOnPlane(trunk.center - from, Vector3.up);
+                float t = Mathf.Clamp01(Vector3.Dot(delta, segment) / lengthSquared);
+                if ((delta - t * segment).sqrMagnitude < trunk.radius * trunk.radius) return true;
+            }
+            return false;
+        }
+
+        private void ResetHunters()
+        {
+            foreach (var hunter in hunters)
+                if (hunter) hunter.ResetToStart();
+        }
+
+        public JunglePredator Other(JunglePredator current)
+        {
+            foreach (var hunter in hunters)
+                if (hunter && hunter != current) return hunter;
+            return null;
         }
 
         public static bool IsCrate(Transform surface)
@@ -156,12 +267,32 @@ namespace SunfallHaven.Environment
         {
             if (restarting || SceneLoader.IsLoading || Time.timeScale <= 0) return;
             restarting = true;
+            foreach (var hunter in hunters)
+                if (hunter) hunter.FinishAttack();
+            var flow = FindFirstObjectByType<GameFlowManager>();
+            if (flow) flow.ShowDefeat();
+            else Time.timeScale = 0f;
+            StartCoroutine(RestartAfterSound());
+        }
+
+        private IEnumerator RestartAfterSound()
+        {
+            // Audio runs in real time while gameplay is frozen. Both hits may have started together.
+            while (hunters.Exists(hunter => hunter && hunter.AttackPlaying)) yield return null;
+            yield return new WaitForSecondsRealtime(0.08f);
+            Time.timeScale = 1f;
             GameSaveSystem.SetPendingSpawnPoint("JungleStart");
             SceneManager.LoadScene(gameObject.scene.name);
         }
 
         private void OnDestroy()
         {
+            if (respawn) respawn.OnPlayerRespawned -= ResetHunters;
+            if (ears && cameraListener)
+            {
+                ears.gameObject.SetActive(false);
+                cameraListener.enabled = true;
+            }
             if (instance.valid) instance.Remove();
             if (ground) Destroy(ground);
         }

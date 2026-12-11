@@ -19,8 +19,12 @@ namespace SunfallHaven.Environment
         private Vector3 den;
         private bool hasDen;
         private int currentAnimation;
-        private float WalkSpeed => wolf ? 6.5f : 5.0f;
-        private CapsuleCollider body;
+        private Vector3 spawn;
+        private Quaternion spawnRotation;
+        private Transform visual, pelvis;
+        private Vector3 pelvisAtRest;
+        private float footprint;
+        public bool AttackPlaying => sounds && sounds.AttackPlaying;
         private Vector3 Target => hunt.Player.transform.position;
 
         private void Awake()
@@ -40,7 +44,11 @@ namespace SunfallHaven.Environment
             agent.angularSpeed = wolf ? 220 : 140;
             agent.avoidancePriority = wolf ? 45 : 55;
             agent.autoTraverseOffMeshLink = false;
-            body = BuildBody(model);
+            agent.updatePosition = false;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+            BuildBody(model);
+            spawn = transform.position;
+            spawnRotation = transform.rotation;
             animator = model.GetComponentInChildren<Animator>();
             if (animator)
             {
@@ -50,58 +58,121 @@ namespace SunfallHaven.Environment
             }
             sounds = gameObject.AddComponent<JunglePredatorAudio>();
             sounds.Initialize(animator, agent, wolf);
-            until = Time.time + (wolf ? 2f : 6f);
-            Animate("Idle");
+            ResetToStart();
         }
 
-        private CapsuleCollider BuildBody(Transform model)
+        public void ResetToStart()
         {
+            state = State.Waiting;
+            hasDen = false;
+            nextRoute = 0;
+            until = Time.time + (wolf ? 2f : 6f);
+            if (agent.Warp(spawn) ||
+                (NavMesh.SamplePosition(spawn, out var safe, 12f, agent.areaMask) && agent.Warp(safe.position)))
+            {
+                agent.ResetPath();
+                agent.velocity = Vector3.zero;
+                agent.isStopped = true;
+            }
+            transform.SetPositionAndRotation(agent.isOnNavMesh ? agent.nextPosition : spawn, spawnRotation);
+            visual.localPosition = Vector3.zero;
+            sounds.ResetToStart(wolf);
+            Animate("Idle", true);
+        }
+
+        public void FinishAttack()
+        {
+            sounds.FinishAttack();
+            if (agent.isOnNavMesh) agent.isStopped = true;
+            if (animator && state == State.Attacking)
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        }
+
+        private void BuildBody(Transform model)
+        {
+            visual = model;
             Vector3 front = transform.position + transform.forward * agent.radius + Vector3.up * agent.radius;
             Vector3 back = front - transform.forward * (2f * agent.radius);
             foreach (var bone in model.GetComponentsInChildren<Transform>(true))
             {
                 if (bone.name == (wolf ? "Bip01 Head" : "Jaw_M")) front = bone.position;
+                if (bone.name == (wolf ? "Bip01 Pelvis" : "Root_M")) pelvis = bone;
                 if (bone.name == (wolf ? "Bip01 Pelvis" : "Tail0_M")) back = bone.position;
             }
 
-            // A solid capsule follows the navigation root, independent of limb animation.
-            var torso = new GameObject("Predator Body").transform;
-            torso.SetParent(transform, false);
-            torso.position = (front + back) * 0.5f;
-            Vector3 spine = Vector3.ProjectOnPlane(front - back, Vector3.up);
-            if (spine.sqrMagnitude > 0.001f) torso.rotation = Quaternion.LookRotation(spine);
-            var collider = torso.gameObject.AddComponent<CapsuleCollider>();
-            collider.direction = 2;
-            collider.radius = agent.radius;
-            collider.height = spine.magnitude + 2f * collider.radius;
+            if (pelvis) pelvisAtRest = transform.InverseTransformPoint(pelvis.position);
+
+            // The navigation radius must include the nose and shoulders when turning.
+            float length = Vector3.ProjectOnPlane(front - back, Vector3.up).magnitude;
+            footprint = Mathf.Max(wolf ? 4.5f : 5.5f, length * 0.5f + agent.radius);
+            agent.radius = footprint;
+            var collider = gameObject.AddComponent<CapsuleCollider>();
+            collider.radius = footprint;
+            collider.height = 2f * footprint;
+            collider.center = Vector3.up * footprint;
             var rigidBody = gameObject.AddComponent<Rigidbody>();
             rigidBody.isKinematic = true;
             rigidBody.useGravity = false;
-            return collider;
+        }
+
+        private void LateUpdate()
+        {
+            if (!pelvis) return;
+            // Keep horizontal displacement from the animation inside the navigation footprint.
+            Vector3 delta = pelvisAtRest - transform.InverseTransformPoint(pelvis.position);
+            delta.y = 0f;
+            visual.localPosition += delta;
+        }
+
+        private static float SafeFraction(Vector3 from, Vector3 to, Vector3 center, float clearance)
+        {
+            Vector3 offset = from - center;
+            Vector3 step = to - from;
+            offset.y = step.y = 0f;
+            float approach = Vector3.Dot(offset, step);
+            if (approach >= 0f) return 1f;
+            float remaining = offset.sqrMagnitude - clearance * clearance;
+            if (remaining <= 0f) return 0f;
+            float discriminant = approach * approach - step.sqrMagnitude * remaining;
+            if (discriminant <= 0f) return 1f;
+            return Mathf.Clamp01(remaining / (-approach + Mathf.Sqrt(discriminant)));
+        }
+
+        private void MoveOnGround()
+        {
+            // Resolve both swept distances before committing the navigation step.
+            Vector3 from = transform.position;
+            Vector3 next = agent.nextPosition;
+            var other = hunt.Other(this);
+            Bounds player = hunt.Player.bounds;
+            float fraction = other
+                ? SafeFraction(from, next, other.transform.position, footprint + other.footprint)
+                : 1f;
+            if (player.min.y < next.y + agent.height && player.max.y > next.y)
+                fraction = Mathf.Min(fraction, SafeFraction(from, next, player.center, footprint + player.extents.x));
+            if (fraction < 1f)
+            {
+                next = Vector3.Lerp(from, next, fraction);
+                agent.nextPosition = next;
+                agent.velocity = Vector3.zero;
+            }
+            transform.position = next;
         }
 
         private void Update()
         {
-            if (!hunt || !hunt.Player || Time.timeScale <= 0 || SceneLoader.IsLoading)
-    return;
-
-if (!agent.isOnNavMesh)
-{
-    if (NavMesh.SamplePosition(
-        transform.position,
-        out NavMeshHit hit,
-        3f,
-        agent.areaMask))
-    {
-        agent.Warp(hit.position);
-    }
-
-    return;
-}
+            if (!hunt || !hunt.Player || Time.timeScale <= 0f || SceneLoader.IsLoading) return;
+            if (!agent.isOnNavMesh)
+            {
+                if (NavMesh.SamplePosition(transform.position, out var hit, 3f, agent.areaMask))
+                    agent.Warp(hit.position);
+                return;
+            }
+            MoveOnGround();
             bool shield = TrapWhiteTree.Shelters(hunt.Player.transform);
             if (shield && state != State.Retreating && state != State.Hidden)
             {
-                sounds.CancelAttack();
+                agent.isStopped = false;
                 state = State.Retreating;
                 hasDen = false;
                 nextRoute = 0;
@@ -110,7 +181,11 @@ if (!agent.isOnNavMesh)
             switch (state)
             {
                 case State.Waiting:
-                    if (Time.time >= until) state = State.Hunting;
+                    if (Time.time >= until)
+                    {
+                        agent.isStopped = false;
+                        state = State.Hunting;
+                    }
                     break;
                 case State.Retreating:
                     if (!shield && !hasDen)
@@ -136,7 +211,12 @@ if (!agent.isOnNavMesh)
                 case State.Attacking:
                     if (Time.time < until) break;
                     // Contact was confirmed before the animation started. Shelter can interrupt it.
-                    if (!hunt.OnCrate()) hunt.Caught();
+                    if (!hunt.OnCrate())
+                    {
+                        hunt.Caught();
+                        return;
+                    }
+                    agent.isStopped = false;
                     state = State.Hunting;
                     nextRoute = 0;
                     break;
@@ -145,22 +225,15 @@ if (!agent.isOnNavMesh)
 
         private bool CanBite()
         {
-            // Both capsules are in world units. The Jungle player prefab is scaled by five.
             Bounds player = hunt.Player.bounds;
-            float radius = Mathf.Min(player.extents.x, player.extents.z);
-            Vector3 playerAxis = player.center;
-            float halfAxis = Mathf.Max(0f, player.extents.y - radius);
-            playerAxis.y = Mathf.Clamp(body.transform.position.y, player.center.y - halfAxis, player.center.y + halfAxis);
-
-            Transform torso = body.transform;
-            Vector3 forward = torso.forward;
-            float halfSpine = Mathf.Max(0f, body.height * 0.5f - body.radius);
-            float along = Mathf.Clamp(Vector3.Dot(playerAxis - torso.position, forward), -halfSpine, halfSpine);
-            Vector3 bodyAxis = torso.position + forward * along;
-            Vector3 gap = playerAxis - bodyAxis;
-            float biteRange = radius + body.radius + (wolf ? 0.1f : 0.15f);
-            if (gap.sqrMagnitude > biteRange * biteRange || hunt.OnCrate()) return false;
-
+            Vector3 horizontal = Vector3.ProjectOnPlane(player.center - transform.position, Vector3.up);
+            float biteRange = footprint + player.extents.x + 0.75f;
+            if (horizontal.sqrMagnitude > biteRange * biteRange ||
+                player.min.y > transform.position.y + agent.height || player.max.y < transform.position.y ||
+                hunt.OnCrate()) return false;
+            if (hunt.TrunkBlocks(transform.position, player.center)) return false;
+            Vector3 bodyAxis = transform.position + Vector3.up * (agent.height * 0.75f);
+            Vector3 gap = player.center - bodyAxis;
             // Ignore both rigs but respect solid scenery between the contact points.
             foreach (var hit in Physics.RaycastAll(bodyAxis, gap.normalized, gap.magnitude, ~0, QueryTriggerInteraction.Ignore))
                 if (!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(hunt.Player.transform))
@@ -173,6 +246,7 @@ if (!agent.isOnNavMesh)
             if (CanBite())
             {
                 agent.ResetPath();
+                agent.isStopped = true;
                 agent.velocity = Vector3.zero;
                 Vector3 facing = Vector3.ProjectOnPlane(Target - transform.position, Vector3.up);
                 if (facing.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(facing);
@@ -183,16 +257,49 @@ if (!agent.isOnNavMesh)
                 return;
             }
             agent.speed = wolf ? 11f : 9.5f;
-            agent.stoppingDistance = wolf ? 0.3f : 0.5f;
             if (Time.time >= nextRoute)
             {
                 nextRoute = Time.time + (wolf ? 0.45f : 0.85f);
-                // Sample a ground destination. An elevated crate is never a destination surface.
-                if (NavMesh.SamplePosition(Target, out var hit, 18f, agent.areaMask))
-                    agent.SetDestination(hit.position);
-                else agent.ResetPath();
+                bool sampled = NavMesh.SamplePosition(Target, out var hit, 18f, agent.areaMask);
+                if (sampled &&
+                    agent.CalculatePath(hit.position, path) && path.status == NavMeshPathStatus.PathComplete &&
+                    !hunt.OnCrate())
+                {
+                    agent.stoppingDistance = footprint + hunt.Player.bounds.extents.x - 0.1f;
+                    agent.SetPath(path);
+                }
+                else
+                {
+                    WaitOnBank(sampled ? hit.position : Target);
+                }
             }
             Animate(agent.velocity.sqrMagnitude > 0.12f ? "Run" : "Idle");
+        }
+
+        private void WaitOnBank(Vector3 target)
+        {
+            // A partial path ends on our bank. Approach the edge in separate lanes.
+            Vector3 end = transform.position;
+            if (agent.CalculatePath(target, path) && path.corners.Length > 0)
+            {
+                Vector3[] corners = path.corners;
+                end = corners[corners.Length - 1];
+            }
+            else if (NavMesh.Raycast(transform.position, Target, out var edge, agent.areaMask))
+            {
+                end = edge.position;
+            }
+            Vector3 direction = Vector3.ProjectOnPlane(Target - end, Vector3.up);
+            if (direction.sqrMagnitude < 0.01f)
+                direction = Vector3.ProjectOnPlane(Target - spawn, Vector3.up);
+            direction.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, direction) * (wolf ? 1f : -1f);
+            Vector3 spot = end - direction * footprint + side * (footprint + 1.5f);
+            agent.stoppingDistance = 0.8f;
+            if (NavMesh.SamplePosition(spot, out var wait, 5f, agent.areaMask) &&
+                agent.CalculatePath(wait.position, path) && path.status == NavMeshPathStatus.PathComplete)
+                agent.SetPath(path);
+            else agent.ResetPath();
         }
 
         private void Retreat()

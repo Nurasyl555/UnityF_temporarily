@@ -18,7 +18,9 @@ namespace SunfallHaven.Environment
         private AudioClip step;
         private AudioSource feet, voice, bite;
         private double nextCall, nextStep;
-        private float modelHeight, attackOffset;
+        private float modelHeight;
+        private bool finishing;
+        public bool AttackPlaying => bite && bite.isPlaying;
         private bool paused, tracking;
         private static readonly int Walk = Animator.StringToHash("Base Layer.Walk");
         private static readonly int Run = Animator.StringToHash("Base Layer.Run");
@@ -37,11 +39,11 @@ namespace SunfallHaven.Environment
             step = wolf ? bank.wolfStep : bank.bearStep;
             feet = NewSource(6f, 48f);
             voice = NewSource(13f, 125f);
-            bite = NewSource(10f, 65f);
+            bite = NewSource(16f, 85f);
+            bite.priority = 16;
             voice.clip = wolf ? bank.wolfVoice : bank.bearVoice;
             bite.clip = wolf ? bank.wolfAttack : bank.bearAttack;
-            attackOffset = wolf ? 0.14f : 0.28f;
-            nextCall = Time.timeAsDouble + (wolf ? 3.0 : 10.5);
+            if (bite.clip && bite.clip.loadState == AudioDataLoadState.Unloaded) bite.clip.LoadAudioData();
             ApplyVolume(SettingsManager.Current);
             if (!rig) return;
             // Track the same animated pose even when the predator is just outside the camera.
@@ -64,7 +66,7 @@ namespace SunfallHaven.Environment
             source.loop = false;
             source.spatialBlend = 1f;
             source.dopplerLevel = 0f;
-            source.rolloffMode = AudioRolloffMode.Logarithmic;
+            source.rolloffMode = AudioRolloffMode.Linear;
             source.minDistance = near;
             source.maxDistance = far;
             return source;
@@ -85,19 +87,35 @@ namespace SunfallHaven.Environment
 
         public void PlayAttack()
         {
-            if (!bite || !bite.clip) return;
-            bite.time = Mathf.Min(attackOffset, bite.clip.length * 0.5f);
+            if (!bite || !bite.clip || bite.isPlaying) return;
+            feet.Stop();
+            voice.Stop();
+            bite.timeSamples = 0;
             bite.Play();
         }
 
-        public void CancelAttack()
+        public void FinishAttack()
         {
-            if (bite) bite.Stop();
+            finishing = true;
+            if (paused && bite) bite.UnPause();
+            if (feet) feet.Stop();
+            if (voice) voice.Stop();
+        }
+
+        public void ResetToStart(bool wolf)
+        {
+            if (!feet) return;
+            feet.Stop();
+            voice.Stop();
+            bite.Stop();
+            finishing = paused = tracking = false;
+            nextStep = 0;
+            nextCall = Time.timeAsDouble + (wolf ? 3.0 : 10.5);
         }
 
         private void LateUpdate()
         {
-            if (!feet) return;
+            if (!feet || finishing) return;
             bool freeze = Time.timeScale <= 0f || SceneLoader.IsLoading;
             if (freeze != paused)
             {
@@ -106,7 +124,7 @@ namespace SunfallHaven.Environment
                 else { feet.UnPause(); voice.UnPause(); bite.UnPause(); }
                 tracking = false;
             }
-            if (freeze) return;
+            if (freeze || bite.isPlaying) return;
             double now = Time.timeAsDouble;
             if (now >= nextCall)
             {
