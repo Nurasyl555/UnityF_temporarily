@@ -38,9 +38,25 @@ namespace SunfallHaven.CameraControl
         private float pitch = 15f;
         private GameFlowManager flowManager;
 
+        private void OnEnable()
+        {
+            SettingsManager.Changed += ApplySettings;
+            mouseSensitivity = SettingsManager.GameplayMouseSensitivity;
+        }
+
+        private void OnDisable()
+        {
+            SettingsManager.Changed -= ApplySettings;
+        }
+
+        private void ApplySettings(GameSettings _)
+        {
+            mouseSensitivity = SettingsManager.GameplayMouseSensitivity;
+        }
+
         private void Start()
         {
-            mouseSensitivity = GameSaveSystem.LoadMouseSensitivity(mouseSensitivity);
+            mouseSensitivity = SettingsManager.GameplayMouseSensitivity;
 
             if (target == null)
             {
@@ -201,7 +217,7 @@ namespace SunfallHaven.CameraControl
 
         public void SetMouseSensitivity(float sensitivity)
         {
-            mouseSensitivity = Mathf.Clamp(sensitivity, 0.02f, 1.0f);
+            mouseSensitivity = Mathf.Clamp(sensitivity, 0.01f, 1.0f);
         }
 
         private static void LockCursor(bool locked)

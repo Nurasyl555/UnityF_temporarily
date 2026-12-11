@@ -1,3 +1,4 @@
+using SunfallHaven.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -181,7 +182,8 @@ if (canCoyoteJump && hasBufferedJump)
 
     if (jumpAudioSource != null && selectedJumpSound != null)
     {
-        jumpAudioSource.PlayOneShot(selectedJumpSound);
+        float sfxVolume = SettingsManager.UsesMixer ? 1f : SettingsManager.Current.sfxVolume;
+        jumpAudioSource.PlayOneShot(selectedJumpSound, sfxVolume);
     }
 }
 

@@ -1,3 +1,4 @@
+using SunfallHaven.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -86,6 +87,7 @@ namespace SunfallHaven.UI
             {
                 s.value = savedValue > s.minValue + 0.0001f ? savedValue : Mathf.Lerp(s.minValue, s.maxValue, 0.75f);
             }
+            SettingsManager.Flush();
             pulse = 1f;
         }
 
@@ -162,8 +164,8 @@ namespace SunfallHaven.UI
         public void OnPointerEnter(PointerEventData eventData) { hovered = true; }
         public void OnPointerExit(PointerEventData eventData) { hovered = false; }
         public void OnPointerDown(PointerEventData eventData) { if (eventData.button == PointerEventData.InputButton.Left) pressed = true; }
-        public void OnPointerUp(PointerEventData eventData) { pressed = false; }
+        public void OnPointerUp(PointerEventData eventData) { pressed = false; SettingsManager.Flush(); }
         public void OnSelect(BaseEventData eventData) { selected = true; }
-        public void OnDeselect(BaseEventData eventData) { selected = false; }
+        public void OnDeselect(BaseEventData eventData) { selected = false; SettingsManager.Flush(); }
     }
 }

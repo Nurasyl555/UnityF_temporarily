@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "UnityF_temporarily.slnx"
+    "dotnet.defaultSolution": "Sunfall Unity Game project 3.0.slnx"
 }

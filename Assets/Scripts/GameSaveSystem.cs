@@ -111,11 +111,14 @@ namespace SunfallHaven.Saving
             return value;
         }
 
-        public static void SaveSettings(float volume, float mouseSensitivity)
+        public static void SaveSettings(float volume, float mouseSensitivity, bool saveImmediately = true)
         {
             PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(volume));
-            PlayerPrefs.SetFloat(SensitivityKey, Mathf.Clamp(mouseSensitivity, 0.02f, 1.0f));
-            PlayerPrefs.Save();
+            PlayerPrefs.SetFloat(SensitivityKey, Mathf.Clamp(mouseSensitivity, 0.01f, 1.0f));
+            if (saveImmediately)
+            {
+                PlayerPrefs.Save();
+            }
         }
 
         public static float LoadVolume(float defaultVolume = 1f)

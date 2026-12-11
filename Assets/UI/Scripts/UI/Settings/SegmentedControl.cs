@@ -74,6 +74,7 @@ namespace SunfallHaven.UI
         {
             if (Count == 0) return;
             Value = Mathf.Clamp(index, 0, Count - 1);
+            SnapLabels();
         }
 
         public Button GetSegment(int index)

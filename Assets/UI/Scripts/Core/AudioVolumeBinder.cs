@@ -33,6 +33,14 @@ namespace SunfallHaven.Core
             SettingsManager.Changed -= Apply;
         }
 
+        public void Configure(Channel targetChannel, float initialBaseVolume)
+        {
+            channel = targetChannel;
+            baseVolume = Mathf.Clamp01(initialBaseVolume);
+            if (source == null) source = GetComponent<AudioSource>();
+            Apply(SettingsManager.Current);
+        }
+
         private void Apply(GameSettings settings)
         {
             if (source == null) return;

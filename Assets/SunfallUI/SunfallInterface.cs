@@ -57,7 +57,7 @@ namespace SunfallHaven.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
-            AudioListener.volume = GameSaveSystem.LoadVolume(1f);
+            SettingsManager.ApplyAudio();
             SceneManager.sceneLoaded -= Install;
             SceneManager.sceneLoaded += Install;
         }
@@ -89,7 +89,7 @@ namespace SunfallHaven.UI
 
         void Start()
         {
-            AudioListener.volume = GameSaveSystem.LoadVolume(1f);
+            SettingsManager.ApplyAudio();
             activeSceneName = SceneManager.GetActiveScene().name;
             isMenu = activeSceneName == "MainMenu";
 
@@ -392,15 +392,17 @@ namespace SunfallHaven.UI
             var frame = Picture(page, "Frame", .22f, .10f, .78f, .90f, false).rectTransform;
             Label(frame, "Settings", .13f, .69f, .87f, .86f, 44, Ink, true);
 
-            float savedVol = GameSaveSystem.LoadVolume(1f);
-            float savedSens = GameSaveSystem.LoadMouseSensitivity(0.15f);
+            float savedVol = SettingsManager.Current.masterVolume;
+            float savedSens = SettingsManager.GameplayMouseSensitivity;
+            float minSens = SettingsManager.MinSensitivity * SettingsManager.GameplaySensitivityScale;
+            float maxSens = SettingsManager.MaxSensitivity * SettingsManager.GameplaySensitivityScale;
 
             volumeLabel = Label(frame, "", .18f, .57f, .82f, .65f, 22, Ink, true);
             volumeSlider = SliderAt(frame, "VolumeSlider", .20f, .50f, .80f, .56f, 0f, 1f, savedVol, OnVolumeChanged);
             UpdateVolumeLabel(savedVol);
 
             sensitivityLabel = Label(frame, "", .18f, .39f, .82f, .47f, 22, Ink, true);
-            sensitivitySlider = SliderAt(frame, "SensitivitySlider", .20f, .32f, .80f, .38f, 0.03f, 0.50f, savedSens, OnSensitivityChanged);
+            sensitivitySlider = SliderAt(frame, "SensitivitySlider", .20f, .32f, .80f, .38f, minSens, maxSens, savedSens, OnSensitivityChanged);
             UpdateSensitivityLabel(savedSens);
 
             ButtonAt(frame, "Back", .30f, .15f, .70f, .26f, CloseSettings);
@@ -616,42 +618,48 @@ namespace SunfallHaven.UI
 
         void OpenSettings()
         {
+            float savedVol = SettingsManager.Current.masterVolume;
+            float savedSens = SettingsManager.GameplayMouseSensitivity;
+            if (volumeSlider != null) volumeSlider.SetValueWithoutNotify(savedVol);
+            if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(savedSens);
+            UpdateVolumeLabel(savedVol);
+            UpdateSensitivityLabel(savedSens);
             if (settingsPanel) settingsPanel.gameObject.SetActive(true);
         }
 
         void CloseSettings()
         {
             SaveCurrentSettings();
+            SettingsManager.Flush();
             if (settingsPanel) settingsPanel.gameObject.SetActive(false);
         }
 
         void OnVolumeChanged(float value)
         {
-            AudioListener.volume = Mathf.Clamp01(value);
-            UpdateVolumeLabel(value);
-            SaveCurrentSettings();
+            SettingsManager.SetMasterVolume(value);
+            UpdateVolumeLabel(SettingsManager.Current.masterVolume);
         }
 
         void OnSensitivityChanged(float value)
         {
+            SettingsManager.SetGameplayMouseSensitivity(value);
+            float applied = SettingsManager.GameplayMouseSensitivity;
             if (thirdPersonCamera == null)
             {
                 thirdPersonCamera = FindFirstObjectByType<ThirdPersonCamera>();
             }
             if (thirdPersonCamera != null)
             {
-                thirdPersonCamera.SetMouseSensitivity(value);
+                thirdPersonCamera.SetMouseSensitivity(applied);
             }
 
-            UpdateSensitivityLabel(value);
-            SaveCurrentSettings();
+            UpdateSensitivityLabel(applied);
         }
 
         void SaveCurrentSettings()
         {
-            float vol = volumeSlider != null ? volumeSlider.value : GameSaveSystem.LoadVolume(1f);
-            float sens = sensitivitySlider != null ? sensitivitySlider.value : GameSaveSystem.LoadMouseSensitivity(0.15f);
-            GameSaveSystem.SaveSettings(vol, sens);
+            if (volumeSlider != null) SettingsManager.SetMasterVolume(volumeSlider.value);
+            if (sensitivitySlider != null) SettingsManager.SetGameplayMouseSensitivity(sensitivitySlider.value);
         }
 
         void UpdateVolumeLabel(float value)

@@ -60,6 +60,12 @@ namespace SunfallHaven.UI
             BindListeners();
         }
 
+        private void Start()
+        {
+            PopulateResolutions();
+            PullFromSettings(SettingsManager.Current);
+        }
+
         private void OnEnable()
         {
             SettingsManager.Changed += OnSettingsChanged;
@@ -68,6 +74,7 @@ namespace SunfallHaven.UI
         private void OnDisable()
         {
             SettingsManager.Changed -= OnSettingsChanged;
+            SettingsManager.Flush();
             StopPageRoutine();
         }
 
@@ -266,6 +273,17 @@ namespace SunfallHaven.UI
 
             resolutions.Clear();
             resolutions.AddRange(SettingsManager.GetAvailableResolutions());
+
+            GameSettings s = SettingsManager.Current;
+            if (s.resolutionWidth > 0 && s.resolutionHeight > 0)
+            {
+                var savedRes = new Vector2Int(s.resolutionWidth, s.resolutionHeight);
+                if (!resolutions.Contains(savedRes))
+                {
+                    resolutions.Add(savedRes);
+                    resolutions.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+                }
+            }
 
             Resolution native = Screen.currentResolution;
             var labels = new List<string>(resolutions.Count);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SunfallHaven.Saving;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 namespace SunfallHaven.Core
 {
@@ -41,7 +42,7 @@ namespace SunfallHaven.Core
     public static class SettingsManager
     {
         private const string SettingsKey = "SunfallHaven.Settings.v1";
-        private const float GameplaySensitivityScale = 0.15f;
+        public const float GameplaySensitivityScale = 0.15f;
 
         public const string MasterParam = "MasterVolume";
         public const string MusicParam = "MusicVolume";
@@ -53,6 +54,7 @@ namespace SunfallHaven.Core
         private static GameSettings current;
         private static AudioMixer mixer;
         private static bool dirty;
+        private static SettingsLifecycleHook lifecycleHook;
 
         /// <summary>Raised after any setting changes (live, while dragging sliders too).</summary>
         public static event Action<GameSettings> Changed;
@@ -66,19 +68,63 @@ namespace SunfallHaven.Core
             }
         }
 
+        public static float GameplayMouseSensitivity => GameplaySensitivityScale * Current.mouseSensitivity;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
         {
             current = null;
             mixer = null;
+            dirty = false;
             Changed = null;
+
             Load();
             ApplyAudio();
+            if (PlayerPrefs.HasKey(SettingsKey))
+            {
+                ApplyQuality();
+            }
 #if !UNITY_EDITOR
-            // In the editor we don't touch resolution/quality on boot to avoid noisy ProjectSettings diffs.
             ApplyGraphics();
 #endif
+
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            Application.quitting -= Flush;
             Application.quitting += Flush;
+            EnsureLifecycleHook();
+        }
+
+        private static void EnsureLifecycleHook()
+        {
+            if (lifecycleHook != null) return;
+            var go = new GameObject("SettingsLifecycleHook");
+            go.hideFlags = HideFlags.HideInHierarchy;
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            lifecycleHook = go.AddComponent<SettingsLifecycleHook>();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            ApplyAudio();
+            BindSceneMusicSources(scene);
+        }
+
+        private static void BindSceneMusicSources(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (AudioSource source in root.GetComponentsInChildren<AudioSource>(true))
+                {
+                    if (source == null || !source.loop || !source.playOnAwake) continue;
+                    if (source.GetComponent<AudioVolumeBinder>() != null) continue;
+
+                    float initialVolume = source.volume;
+                    var binder = source.gameObject.AddComponent<AudioVolumeBinder>();
+                    binder.Configure(AudioVolumeBinder.Channel.Music, initialVolume);
+                }
+            }
         }
 
         #region Persistence
@@ -106,37 +152,53 @@ namespace SunfallHaven.Core
                 current = defaults;
             }
 
+            current.masterVolume = Mathf.Clamp01(current.masterVolume);
+            current.musicVolume = Mathf.Clamp01(current.musicVolume);
+            current.sfxVolume = Mathf.Clamp01(current.sfxVolume);
             current.mouseSensitivity = Mathf.Clamp(current.mouseSensitivity, MinSensitivity, MaxSensitivity);
+            SyncToGameSaveSystem(saveImmediately: false);
         }
 
-        /// <summary>Writes to disk. Call when closing the settings panel (sliders only mark dirty).</summary>
+        /// <summary>Writes current settings to disk immediately.</summary>
         public static void Flush()
         {
-            if (!dirty || current == null) return;
-            PlayerPrefs.SetString(SettingsKey, JsonUtility.ToJson(current));
-            SyncToGameSaveSystem();
-            PlayerPrefs.Save();
-            dirty = false;
+            if (current == null) return;
+            WriteToPrefs(saveToDisk: true);
         }
 
         public static void ResetToDefaults()
         {
             current = new GameSettings();
-            SyncToGameSaveSystem();
-            MarkChanged();
             ApplyAudio();
             ApplyGraphics();
+            MarkChanged(saveToDisk: true);
         }
 
-        private static void SyncToGameSaveSystem()
+        private static void WriteToPrefs(bool saveToDisk)
         {
             if (current == null) return;
-            GameSaveSystem.SaveSettings(current.masterVolume, GameplaySensitivityScale * current.mouseSensitivity);
+            PlayerPrefs.SetString(SettingsKey, JsonUtility.ToJson(current));
+            SyncToGameSaveSystem(saveImmediately: false);
+            if (saveToDisk)
+            {
+                PlayerPrefs.Save();
+                dirty = false;
+            }
+            else
+            {
+                dirty = true;
+            }
         }
 
-        private static void MarkChanged()
+        private static void SyncToGameSaveSystem(bool saveImmediately = true)
         {
-            dirty = true;
+            if (current == null) return;
+            GameSaveSystem.SaveSettings(current.masterVolume, GameplaySensitivityScale * current.mouseSensitivity, saveImmediately);
+        }
+
+        private static void MarkChanged(bool saveToDisk = false)
+        {
+            WriteToPrefs(saveToDisk);
             Changed?.Invoke(current);
         }
 
@@ -144,22 +206,26 @@ namespace SunfallHaven.Core
 
         #region Setters (called by UI)
 
-        public static void SetMasterVolume(float value) { Current.masterVolume = Mathf.Clamp01(value); ApplyAudio(); SyncToGameSaveSystem(); MarkChanged(); }
+        public static void SetMasterVolume(float value) { Current.masterVolume = Mathf.Clamp01(value); ApplyAudio(); MarkChanged(); }
         public static void SetMusicVolume(float value) { Current.musicVolume = Mathf.Clamp01(value); ApplyAudio(); MarkChanged(); }
         public static void SetSfxVolume(float value) { Current.sfxVolume = Mathf.Clamp01(value); ApplyAudio(); MarkChanged(); }
 
         public static void SetMouseSensitivity(float value)
         {
             Current.mouseSensitivity = Mathf.Clamp(value, MinSensitivity, MaxSensitivity);
-            SyncToGameSaveSystem();
             MarkChanged();
+        }
+
+        public static void SetGameplayMouseSensitivity(float rawSensitivity)
+        {
+            SetMouseSensitivity(rawSensitivity / GameplaySensitivityScale);
         }
 
         public static void SetQuality(QualityPreset preset)
         {
             Current.quality = preset;
             ApplyQuality();
-            MarkChanged();
+            MarkChanged(saveToDisk: true);
         }
 
         public static void SetResolution(int width, int height)
@@ -167,14 +233,14 @@ namespace SunfallHaven.Core
             Current.resolutionWidth = width;
             Current.resolutionHeight = height;
             ApplyDisplay();
-            MarkChanged();
+            MarkChanged(saveToDisk: true);
         }
 
         public static void SetFullscreen(bool fullscreen)
         {
             Current.fullscreen = fullscreen;
             ApplyDisplay();
-            MarkChanged();
+            MarkChanged(saveToDisk: true);
         }
 
         #endregion
@@ -268,6 +334,22 @@ namespace SunfallHaven.Core
         }
 
         #endregion
+
+        private sealed class SettingsLifecycleHook : MonoBehaviour
+        {
+            private void OnApplicationQuit() => Flush();
+            private void OnDestroy() => Flush();
+
+            private void OnApplicationPause(bool pauseStatus)
+            {
+                if (pauseStatus && dirty) Flush();
+            }
+
+            private void OnApplicationFocus(bool hasFocus)
+            {
+                if (!hasFocus && dirty) Flush();
+            }
+        }
     }
 }
 

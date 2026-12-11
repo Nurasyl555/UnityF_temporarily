@@ -182,6 +182,7 @@ namespace SunfallHaven.Core
         public void ResumeFromMainMenu()
         {
             if (!pauseMenu) return;
+            SettingsManager.Flush();
             pauseMenu.gameObject.SetActive(false);
             Destroy(pauseMenu.gameObject);
             pauseMenu = null;
