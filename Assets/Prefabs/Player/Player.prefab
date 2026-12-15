@@ -77,10 +77,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SunfallHaven.Player.PlayerController
   walkSpeed: 7
   sprintSpeed: 12
-  groundAcceleration: 26
-  groundDeceleration: 32
-  airAcceleration: 12
-  rotationSmoothTime: 0.1
+  groundAcceleration: 75
+  groundDeceleration: 95
+  groundTurnSpeed: 22
+  airAcceleration: 38
+  airDeceleration: 22
+  rotationSmoothTime: 0.08
   jumpHeight: 1.5
   gravity: -20
   coyoteTime: 0.12

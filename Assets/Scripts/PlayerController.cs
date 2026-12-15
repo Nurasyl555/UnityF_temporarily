@@ -14,10 +14,12 @@ namespace SunfallHaven.Player
         [Header("Movement")]
         [SerializeField] private float walkSpeed = 5.5f;
         [SerializeField] private float sprintSpeed = 8.5f;
-        [SerializeField] private float groundAcceleration = 26f;
-        [SerializeField] private float groundDeceleration = 32f;
-        [SerializeField] private float airAcceleration = 12f;
-        [SerializeField] private float rotationSmoothTime = 0.12f;
+        [SerializeField] private float groundAcceleration = 75f;
+        [SerializeField] private float groundDeceleration = 95f;
+        [SerializeField] private float groundTurnSpeed = 22f;
+        [SerializeField] private float airAcceleration = 38f;
+        [SerializeField] private float airDeceleration = 22f;
+        [SerializeField] private float rotationSmoothTime = 0.08f;
 
         [Header("Jump & Gravity")]
         [SerializeField] private float jumpHeight = 1.7f;
@@ -193,9 +195,11 @@ if (canCoyoteJump && hasBufferedJump)
 
         private float HandleMovement(Vector2 moveInput, bool isSprinting)
         {
-            Vector3 desiredVelocity = Vector3.zero;
+            bool hasInput = moveInput.sqrMagnitude >= 0.01f;
+            Vector3 desiredDir = Vector3.zero;
+            float targetSpeed = 0f;
 
-            if (moveInput.sqrMagnitude >= 0.01f)
+            if (hasInput)
             {
                 float targetAngle = Mathf.Atan2(moveInput.x, moveInput.y) * Mathf.Rad2Deg;
                 if (cameraTransform != null)
@@ -211,26 +215,59 @@ if (canCoyoteJump && hasBufferedJump)
                 );
                 transform.rotation = Quaternion.Euler(0f, angle, 0f);
 
-                Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
-                float targetSpeed = isSprinting ? sprintSpeed : walkSpeed;
-                desiredVelocity = moveDir.normalized * targetSpeed;
+                desiredDir = (Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward).normalized;
+                targetSpeed = isSprinting ? sprintSpeed : walkSpeed;
             }
 
-            float accelRate;
             if (controller.isGrounded)
             {
-                accelRate = desiredVelocity.sqrMagnitude > 0.01f ? groundAcceleration : groundDeceleration;
+                if (hasInput)
+                {
+                    float currentSpeed = currentHorizontalVelocity.magnitude;
+                    if (currentSpeed > 0.05f)
+                    {
+                        Vector3 currentDir = currentHorizontalVelocity / currentSpeed;
+                        float dot = Vector3.Dot(currentDir, desiredDir);
+                        if (dot < -0.25f)
+                        {
+                            // Sharp 180-degree reversal: brake old momentum quickly instead of drifting.
+                            currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, groundDeceleration * 1.5f * Time.deltaTime);
+                        }
+
+                        Vector3 newDir = Vector3.RotateTowards(
+                            currentDir,
+                            desiredDir,
+                            groundTurnSpeed * Time.deltaTime,
+                            0f
+                        ).normalized;
+                        float newSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, groundAcceleration * Time.deltaTime);
+                        currentHorizontalVelocity = newDir * newSpeed;
+                    }
+                    else
+                    {
+                        float newSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, groundAcceleration * Time.deltaTime);
+                        currentHorizontalVelocity = desiredDir * newSpeed;
+                    }
+                }
+                else
+                {
+                    currentHorizontalVelocity = Vector3.MoveTowards(
+                        currentHorizontalVelocity,
+                        Vector3.zero,
+                        groundDeceleration * Time.deltaTime
+                    );
+                }
             }
             else
             {
-                accelRate = desiredVelocity.sqrMagnitude > 0.01f ? airAcceleration : airAcceleration * 0.5f;
+                Vector3 desiredVelocity = desiredDir * targetSpeed;
+                float airRate = hasInput ? airAcceleration : airDeceleration;
+                currentHorizontalVelocity = Vector3.MoveTowards(
+                    currentHorizontalVelocity,
+                    desiredVelocity,
+                    airRate * Time.deltaTime
+                );
             }
-
-            currentHorizontalVelocity = Vector3.MoveTowards(
-                currentHorizontalVelocity,
-                desiredVelocity,
-                accelRate * Time.deltaTime
-            );
 
             Vector3 velocity = currentHorizontalVelocity + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
