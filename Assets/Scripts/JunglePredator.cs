@@ -25,11 +25,14 @@ namespace SunfallHaven.Environment
         private Quaternion spawnRotation;
         private Transform visual, pelvis;
         private Vector3 pelvisAtRest;
-        private float footprint;
+        private float footprint; // Clearance between predators, also used to plan routes around obstacles.
         private SkinnedMeshRenderer[] skins;
         private Mesh contactPose;
         private readonly List<Vector3> poseVertices = new List<Vector3>();
-        private Vector3 attackFacing;
+        private float nextAttack;
+        private Transform hips, leftShoulder, rightShoulder;
+        private const float ContactTolerance = 0.06f; // world units
+        private static readonly int AttackState = Animator.StringToHash("Base Layer.Attack");
         public bool AttackPlaying => sounds && sounds.AttackPlaying;
         private Vector3 Target => hunt.Player.transform.position;
 
@@ -53,6 +56,13 @@ namespace SunfallHaven.Environment
             agent.updatePosition = false;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
             BuildBody(model);
+            var targetAnimator = hunt.Player.GetComponentInChildren<Animator>();
+            if (targetAnimator && targetAnimator.isHuman)
+            {
+                hips = targetAnimator.GetBoneTransform(HumanBodyBones.Hips);
+                leftShoulder = targetAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                rightShoulder = targetAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            }
             spawn = transform.position;
             spawnRotation = transform.rotation;
             animator = model.GetComponentInChildren<Animator>();
@@ -71,7 +81,7 @@ namespace SunfallHaven.Environment
         {
             state = State.Waiting;
             hasDen = false;
-            nextRoute = 0;
+            nextRoute = nextAttack = 0f;
             until = Time.time + (wolf ? 2f : 6f);
             if (agent.Warp(spawn) ||
                 (NavMesh.SamplePosition(spawn, out var safe, 12f, agent.areaMask) && agent.Warp(safe.position)))
@@ -113,16 +123,13 @@ namespace SunfallHaven.Environment
 
             if (pelvis) pelvisAtRest = transform.InverseTransformPoint(pelvis.position);
 
-            // The navigation radius must include the nose and shoulders when turning.
             float length = Vector3.ProjectOnPlane(front - back, Vector3.up).magnitude;
             footprint = Mathf.Max(wolf ? 4.5f : 5.5f, length * 0.5f + agent.radius);
-            // Both rigs have a different pivot-to-muzzle distance at their scene scale.
-            footprint = Mathf.Max(footprint, SurfaceReach(transform.forward));
-            agent.radius = footprint;
+            // The solid core leaves room for the animated head and paws to reach the player.
             var collider = gameObject.AddComponent<CapsuleCollider>();
-            collider.radius = footprint;
-            collider.height = 2f * footprint;
-            collider.center = Vector3.up * footprint;
+            collider.radius = agent.radius;
+            collider.height = Mathf.Max(agent.height, 2f * agent.radius);
+            collider.center = Vector3.up * (collider.height * 0.5f);
             var rigidBody = gameObject.AddComponent<Rigidbody>();
             rigidBody.isKinematic = true;
             rigidBody.useGravity = false;
@@ -142,39 +149,67 @@ namespace SunfallHaven.Environment
 
             if (!hunt.Player || !hunt.Player.enabled) return;
             Bounds player = hunt.Player.bounds;
-            Vector3 towardPlayer = Vector3.ProjectOnPlane(player.center - transform.position, Vector3.up);
-            float radius = Mathf.Max(player.extents.x, player.extents.z);
-            float near = footprint * 2f + radius;
+            Vector3 center = player.center;
+            float radius = Mathf.Min(player.extents.x, player.extents.z);
+            if (hips && leftShoulder && rightShoulder)
+            {
+                center.x = hips.position.x;
+                center.z = hips.position.z;
+                radius = Mathf.Min(radius, Vector3.Distance(leftShoulder.position, rightShoulder.position) * 0.5f);
+            }
+            Vector3 towardPlayer = Vector3.ProjectOnPlane(center - transform.position, Vector3.up);
+            float near = footprint * 2f + player.extents.x;
             if (towardPlayer.sqrMagnitude > near * near ||
                 player.min.y > transform.position.y + footprint * 2f || player.max.y < transform.position.y)
                 return;
 
-            // Keep the entire animated mesh on the approach side of the player's capsule,
-            // including the unscaled part of a lunge after the defeat screen appears.
-            Vector3 normal = state == State.Attacking ? attackFacing : towardPlayer.normalized;
-            if (normal.sqrMagnitude < 0.5f) normal = transform.forward;
-            float freeSpace = Vector3.Dot(towardPlayer, normal) - radius;
-            float overlap = SurfaceReach(normal) - freeSpace;
-            if (overlap > 0f)
-                visual.position -= normal * overlap;
+            Vector3 normal = towardPlayer.sqrMagnitude > 0.001f ? towardPlayer.normalized : transform.forward;
+            float gap = PoseGap(center, radius, player.extents.y, normal);
+            if (gap < 0f) visual.position += normal * gap;
+            if (Time.timeScale <= 0f || SceneLoader.IsLoading || gap > ContactTolerance ||
+                Vector3.Dot(transform.forward, normal) < 0.55f ||
+                (state != State.Hunting && state != State.Attacking) ||
+                hunt.OnCrate() || TrapWhiteTree.Shelters(hunt.Player.transform) ||
+                !HasClearBitePath(center)) return;
+
+            if (state == State.Hunting)
+            {
+                if (Time.time >= nextAttack) BeginAttack(normal);
+                return;
+            }
+
+            // The target may have moved, jumped or taken shelter since the wind-up.
+            var pose = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+                                                  : animator.GetCurrentAnimatorStateInfo(0);
+            if (pose.fullPathHash == AttackState && pose.normalizedTime >= 0.10f && pose.normalizedTime < 0.95f)
+                hunt.Caught();
         }
 
-        private float SurfaceReach(Vector3 direction)
+        // Signed forward distance from the posed mesh to the near side of the player's
+        // upright body capsule. A paw passing beside the shoulder or over the head misses.
+        private float PoseGap(Vector3 center, float radius, float halfHeight, Vector3 normal)
         {
-            float reach = 0f;
+            float nearest = float.PositiveInfinity;
+            float straight = Mathf.Max(0f, halfHeight - radius);
+            Vector3 side = Vector3.Cross(Vector3.up, normal);
             foreach (var skin in skins)
             {
                 if (!skin.enabled || !skin.sharedMesh) continue;
                 skin.BakeMesh(contactPose, false);
                 contactPose.GetVertices(poseVertices);
-                // Project in mesh space so scales on the model and its parents count once.
                 Matrix4x4 toWorld = skin.transform.localToWorldMatrix;
-                Vector3 axis = toWorld.transpose.MultiplyVector(direction);
-                float origin = Vector3.Dot(skin.transform.position - transform.position, direction);
                 foreach (var vertex in poseVertices)
-                    reach = Mathf.Max(reach, origin + Vector3.Dot(vertex, axis));
+                {
+                    Vector3 offset = toWorld.MultiplyPoint3x4(vertex) - center;
+                    float lateral = Vector3.Dot(offset, side);
+                    float vertical = Mathf.Max(0f, Mathf.Abs(offset.y) - straight);
+                    float chord = radius * radius - lateral * lateral - vertical * vertical;
+                    if (chord < 0f) continue;
+                    float gap = -Vector3.Dot(offset, normal) - Mathf.Sqrt(chord);
+                    nearest = Mathf.Min(nearest, gap);
+                }
             }
-            return reach;
+            return nearest;
         }
 
         private void OnDestroy()
@@ -207,7 +242,7 @@ namespace SunfallHaven.Environment
                 ? SafeFraction(from, next, other.transform.position, footprint + other.footprint)
                 : 1f;
             if (player.min.y < next.y + agent.height && player.max.y > next.y)
-                fraction = Mathf.Min(fraction, SafeFraction(from, next, player.center, footprint + player.extents.x));
+                fraction = Mathf.Min(fraction, SafeFraction(from, next, player.center, agent.radius + player.extents.x));
             if (fraction < 1f)
             {
                 next = Vector3.Lerp(from, next, fraction);
@@ -271,13 +306,11 @@ namespace SunfallHaven.Environment
                     Chase();
                     break;
                 case State.Attacking:
-                    if (Time.time < until) break;
-                    // Contact was confirmed before the animation started. Shelter can interrupt it.
-                    if (!hunt.OnCrate())
-                    {
-                        hunt.Caught();
-                        return;
-                    }
+                    var pose = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+                                                          : animator.GetCurrentAnimatorStateInfo(0);
+                    if (pose.fullPathHash == AttackState ? pose.normalizedTime < 1f : Time.time < until) break;
+                    // A missed swing ends normally. The animal closes the distance again.
+                    nextAttack = Time.time + 0.25f;
                     agent.isStopped = false;
                     agent.updateRotation = true;
                     state = State.Hunting;
@@ -286,17 +319,11 @@ namespace SunfallHaven.Environment
             }
         }
 
-        private bool CanBite()
+        private bool HasClearBitePath(Vector3 center)
         {
-            Bounds player = hunt.Player.bounds;
-            Vector3 horizontal = Vector3.ProjectOnPlane(player.center - transform.position, Vector3.up);
-            float biteRange = footprint + player.extents.x + 0.75f;
-            if (horizontal.sqrMagnitude > biteRange * biteRange ||
-                player.min.y > transform.position.y + agent.height || player.max.y < transform.position.y ||
-                hunt.OnCrate()) return false;
-            if (hunt.TrunkBlocks(transform.position, player.center)) return false;
+            if (hunt.TrunkBlocks(transform.position, center)) return false;
             Vector3 bodyAxis = transform.position + Vector3.up * (agent.height * 0.75f);
-            Vector3 gap = player.center - bodyAxis;
+            Vector3 gap = center - bodyAxis;
             // Ignore both rigs but respect solid scenery between the contact points.
             foreach (var hit in Physics.RaycastAll(bodyAxis, gap.normalized, gap.magnitude, ~0, QueryTriggerInteraction.Ignore))
                 if (!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(hunt.Player.transform))
@@ -304,23 +331,22 @@ namespace SunfallHaven.Environment
             return true;
         }
 
+        private void BeginAttack(Vector3 facing)
+        {
+            if (!animator || !animator.HasState(0, AttackState)) return;
+            agent.ResetPath();
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            agent.updateRotation = false;
+            transform.rotation = Quaternion.LookRotation(facing);
+            state = State.Attacking;
+            until = Time.time + 0.5f;
+            Animate("Attack", true);
+            sounds.PlayAttack();
+        }
+
         private void Chase()
         {
-            if (CanBite())
-            {
-                agent.ResetPath();
-                agent.isStopped = true;
-                agent.velocity = Vector3.zero;
-                agent.updateRotation = false;
-                Vector3 facing = Vector3.ProjectOnPlane(hunt.Player.bounds.center - transform.position, Vector3.up);
-                attackFacing = facing.sqrMagnitude > 0.001f ? facing.normalized : transform.forward;
-                transform.rotation = Quaternion.LookRotation(attackFacing);
-                state = State.Attacking;
-                until = Time.time + (wolf ? 0.25f : 0.35f);
-                Animate("Attack", true);
-                sounds.PlayAttack();
-                return;
-            }
             agent.speed = wolf ? 11f : 9.5f;
             if (Time.time >= nextRoute)
             {
@@ -330,7 +356,7 @@ namespace SunfallHaven.Environment
                     agent.CalculatePath(hit.position, path) && path.status == NavMeshPathStatus.PathComplete &&
                     !hunt.OnCrate())
                 {
-                    agent.stoppingDistance = footprint + hunt.Player.bounds.extents.x - 0.1f;
+                    agent.stoppingDistance = agent.radius + hunt.Player.bounds.extents.x - 0.1f;
                     agent.SetPath(path);
                 }
                 else
