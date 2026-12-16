@@ -12,6 +12,7 @@ namespace SunfallHaven.Saving
         private const string ItemsKey = "Sunfall_CollectedItems";
         private const string PassageKeyPrefix = "Sunfall_Passage_";
         private const string SavedPassagesListKey = "Sunfall_SavedPassageIds";
+        private const string CompletedKey = "Sunfall_JourneyCompleted";
         private const string LastSceneKey = "Sunfall_LastScene";
         private const string VolumeKey = "Sunfall_Volume";
         private const string SensitivityKey = "Sunfall_MouseSensitivity";
@@ -84,6 +85,7 @@ namespace SunfallHaven.Saving
                 return;
             }
 
+            PlayerPrefs.DeleteKey(CompletedKey);
             PlayerPrefs.SetString(LastSceneKey, sceneName.Trim());
             PlayerPrefs.Save();
         }
@@ -92,6 +94,14 @@ namespace SunfallHaven.Saving
         {
             string saved = PlayerPrefs.GetString(LastSceneKey, string.Empty);
             return string.IsNullOrWhiteSpace(saved) ? defaultScene : saved;
+        }
+
+        public static bool JourneyCompleted => PlayerPrefs.GetInt(CompletedKey, 0) == 1;
+
+        public static void MarkJourneyCompleted()
+        {
+            PlayerPrefs.SetInt(CompletedKey, 1);
+            PlayerPrefs.Save();
         }
 
         public static bool HasSavedProgress()
@@ -135,6 +145,7 @@ namespace SunfallHaven.Saving
         {
             PlayerPrefs.DeleteKey(ItemsKey);
             PlayerPrefs.DeleteKey(LastSceneKey);
+            PlayerPrefs.DeleteKey(CompletedKey);
             pendingSpawnPointName = string.Empty;
 
             foreach (string id in LoadTrackedPassageIds())

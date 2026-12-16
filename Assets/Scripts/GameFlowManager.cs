@@ -125,6 +125,7 @@ namespace SunfallHaven.Core
             }
 
             IsVictory = true;
+            GameSaveSystem.MarkJourneyCompleted();
             IsPaused = false;
             Time.timeScale = 0f;
             ReleaseCursor();

@@ -4200,6 +4200,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Island 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1672442345722318735, guid: 956d5d7724cedaf40aac32bc34a0187d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 72b5783585b2501bba084e2af1b609b3, type: 2}
+    - target: {fileID: 3881112632483157891, guid: 956d5d7724cedaf40aac32bc34a0187d, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3881112632483157891, guid: 956d5d7724cedaf40aac32bc34a0187d, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: 595d1e0af5a154a0af0ba431ec475579, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -5923,6 +5935,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7392457552243618272, guid: 9c56aedadf1e1294bb6363bfa28c60ad, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: d329ff28ebf15dd39e4a0a4703799ac0, type: 2}
+    - target: {fileID: 7290957020332127096, guid: 9c56aedadf1e1294bb6363bfa28c60ad, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7290957020332127096, guid: 9c56aedadf1e1294bb6363bfa28c60ad, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: 595d1e0af5a154a0af0ba431ec475579, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

@@ -163,22 +163,40 @@ namespace SunfallHaven.UI
 
         public void RefreshPlayFlow()
         {
-            bool canContinue = pausedGame != null;
+            bool canContinue = TryReadJourney(out _, out string summary);
             SetActive(continueButton, canContinue);
             SetActive(newGameButton, canContinue);
             SetActive(playButton, !canContinue);
-            if (continueBadge) continueBadge.text = canContinue ? GetProgressSummary() : string.Empty;
+            if (continueBadge) continueBadge.text = summary;
 
             Button primary = canContinue ? continueButton : playButton;
             if (mainPanel && primary) mainPanel.FirstSelected = primary.gameObject;
         }
 
-        private string GetProgressSummary()
+        private bool TryReadJourney(out string scene, out string summary)
         {
-            string scene = pausedGame.gameObject.scene.name;
-            string zone = scene == "Jungle_Work" ? "Whispering Jungle" : scene;
-            int items = GameSaveSystem.LoadItems().Count;
-            return items > 0 ? $"{zone}  ·  {items} {(items == 1 ? "item" : "items")}" : zone;
+            scene = string.Empty;
+            summary = string.Empty;
+            if (GameSaveSystem.JourneyCompleted) return false;
+
+            if (GameSaveSystem.HasSavedProgress())
+            {
+                scene = GameSaveSystem.LoadLastScene(newGameScene);
+                if (Application.CanStreamedLevelBeLoaded(scene))
+                {
+                    string zone = scene == "Jungle_Work" ? "Whispering Jungle" : scene;
+                    int items = GameSaveSystem.LoadItems().Count;
+                    summary = items > 0 ? $"{zone}  ·  {items} {(items == 1 ? "item" : "items")}" : zone;
+                    return true;
+                }
+            }
+
+            SaveData legacy = SaveSystemManager.Load();
+            if (legacy == null) return false;
+            scene = string.IsNullOrWhiteSpace(legacy.sceneName) ? newGameScene : legacy.sceneName;
+            if (!Application.CanStreamedLevelBeLoaded(scene)) return false;
+            summary = SaveSystemManager.GetSummary(legacy);
+            return true;
         }
 
         #region Button handlers
@@ -202,8 +220,9 @@ namespace SunfallHaven.UI
 
         private void OnContinue()
         {
-            if (!pausedGame || SceneLoader.IsLoading) return;
-            pausedGame.ResumeFromMainMenu();
+            if (SceneLoader.IsLoading) return;
+            if (TryReadJourney(out string scene, out _)) StartGame(scene);
+            else RefreshPlayFlow();
         }
 
         private void OnNewGame()
@@ -214,7 +233,7 @@ namespace SunfallHaven.UI
                 return;
             }
 
-            string summary = pausedGame ? GetProgressSummary() : string.Empty;
+            TryReadJourney(out _, out string summary);
             string progress = !string.IsNullOrEmpty(summary)
                 ? $"\n<size=80%><color=#FFD166>{summary}</color></size>"
                 : string.Empty;
