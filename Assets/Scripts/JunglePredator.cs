@@ -23,6 +23,9 @@ namespace SunfallHaven.Environment
         private Vector3 spawn;
         private Quaternion spawnRotation;
         private Transform visual;
+        private CapsuleCollider[] bodyColliders;
+        private float contactRadius;
+        private float bodyHeight;
         private float nextAttack;
         private static readonly int AttackState = Animator.StringToHash("Base Layer.Attack");
         public bool AttackPlaying => sounds && sounds.AttackPlaying;
@@ -94,23 +97,198 @@ namespace SunfallHaven.Environment
         private void BuildBody(Transform model)
         {
             visual = model;
+            Bounds local = MeasureLocalBounds(model);
+            float bodyRadius = Mathf.Clamp(Mathf.Min(local.size.x, local.size.z) * 0.36f, agent.radius, 3.6f);
+            bodyHeight = Mathf.Max(agent.height, Mathf.Max(local.max.y, bodyRadius * 2f));
+            float centerX = Mathf.Clamp(local.center.x, -0.4f, 0.4f);
+            float centerZ = Mathf.Clamp(local.center.z, -bodyRadius * 0.35f, bodyRadius * 0.35f);
+
             var body = gameObject.AddComponent<CapsuleCollider>();
-            body.radius = agent.radius;
-            body.height = agent.height;
-            body.center = Vector3.up * body.height / 2f;
+            body.direction = 1;
+            body.radius = bodyRadius;
+            body.height = bodyHeight;
+            body.center = new Vector3(centerX, bodyHeight * 0.5f, centerZ);
+
+            contactRadius = Mathf.Max(agent.radius, Mathf.Abs(centerZ) + bodyRadius);
+
+            if (local.size.z > bodyRadius * 2.4f)
+            {
+                var spine = gameObject.AddComponent<CapsuleCollider>();
+                spine.direction = 2;
+                spine.radius = bodyRadius * 0.85f;
+                spine.height = Mathf.Clamp(local.size.z * 0.8f, bodyRadius * 2f, bodyRadius * 3.8f);
+                float spineZ = Mathf.Clamp(local.center.z, -bodyRadius * 0.45f, bodyRadius * 0.45f);
+                spine.center = new Vector3(centerX, Mathf.Max(spine.radius, bodyHeight * 0.38f), spineZ);
+                bodyColliders = new[] { body, spine };
+                contactRadius = Mathf.Max(contactRadius, Mathf.Abs(spineZ) + spine.height * 0.5f);
+            }
+            else
+            {
+                bodyColliders = new[] { body };
+            }
+
             var rb = gameObject.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
         }
 
-        // Retained for JungleHunt's LateUpdate. No mesh corrections are needed here.
-        public void PrepareContactPose() { }
-        public void SeparateFrom(JunglePredator other) { }
+        private Bounds MeasureLocalBounds(Transform model)
+        {
+            bool hasBounds = false;
+            Bounds local = default;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.enabled) continue;
+                Bounds wb = r.bounds;
+                Vector3 c = wb.center;
+                Vector3 e = wb.extents;
+                for (int sx = -1; sx <= 1; sx += 2)
+                for (int sy = -1; sy <= 1; sy += 2)
+                for (int sz = -1; sz <= 1; sz += 2)
+                {
+                    Vector3 pt = transform.InverseTransformPoint(c + new Vector3(e.x * sx, e.y * sy, e.z * sz));
+                    if (!hasBounds)
+                    {
+                        local = new Bounds(pt, Vector3.zero);
+                        hasBounds = true;
+                    }
+                    else
+                    {
+                        local.Encapsulate(pt);
+                    }
+                }
+            }
+
+            if (!hasBounds)
+            {
+                local = new Bounds(
+                    Vector3.up * (agent.height * 0.5f),
+                    new Vector3(agent.radius * 2f, agent.height, agent.radius * 2f));
+            }
+            return local;
+        }
+
+        public void PrepareContactPose()
+        {
+            ResolvePlayerCollision();
+        }
+
+        public void SeparateFrom(JunglePredator other)
+        {
+            if (!other || other == this || bodyColliders == null || other.bodyColliders == null ||
+                Time.timeScale <= 0f || SceneLoader.IsLoading) return;
+
+            for (int i = 0; i < bodyColliders.Length; i++)
+            {
+                var myCol = bodyColliders[i];
+                if (!myCol || !myCol.enabled) continue;
+                for (int j = 0; j < other.bodyColliders.Length; j++)
+                {
+                    var otherCol = other.bodyColliders[j];
+                    if (!otherCol || !otherCol.enabled) continue;
+
+                    if (!Physics.ComputePenetration(
+                            myCol, transform.position, transform.rotation,
+                            otherCol, other.transform.position, other.transform.rotation,
+                            out Vector3 direction, out float distance))
+                        continue;
+
+                    Vector3 flatDir = Vector3.ProjectOnPlane(direction, Vector3.up);
+                    if (flatDir.sqrMagnitude < 0.0001f)
+                        flatDir = Vector3.ProjectOnPlane(transform.position - other.transform.position, Vector3.up);
+                    if (flatDir.sqrMagnitude < 0.0001f)
+                        flatDir = transform.right;
+                    flatDir.Normalize();
+
+                    float half = distance * 0.5f + 0.01f;
+                    PushSelf(flatDir * half);
+                    other.PushSelf(-flatDir * half);
+                    Physics.SyncTransforms();
+                }
+            }
+        }
+
+        private void PushSelf(Vector3 delta)
+        {
+            if (delta.sqrMagnitude < 0.000001f) return;
+            if (agent && agent.enabled && agent.isOnNavMesh)
+                agent.Move(delta);
+            else
+                transform.position += delta;
+        }
+
+        private void ResolvePlayerCollision()
+        {
+            if (!hunt || !hunt.Player || !hunt.Player.enabled || bodyColliders == null ||
+                Time.timeScale <= 0f || SceneLoader.IsLoading) return;
+
+            CharacterController player = hunt.Player;
+            for (int i = 0; i < bodyColliders.Length; i++)
+            {
+                var col = bodyColliders[i];
+                if (!col || !col.enabled) continue;
+
+                if (!Physics.ComputePenetration(
+                        player, player.transform.position, player.transform.rotation,
+                        col, transform.position, transform.rotation,
+                        out Vector3 direction, out float distance))
+                    continue;
+
+                if (Mathf.Abs(direction.y) < 0.55f)
+                {
+                    Vector3 flatDir = Vector3.ProjectOnPlane(direction, Vector3.up);
+                    if (flatDir.sqrMagnitude < 0.0001f)
+                        flatDir = Vector3.ProjectOnPlane(player.transform.position - transform.position, Vector3.up);
+                    if (flatDir.sqrMagnitude < 0.0001f)
+                        flatDir = transform.forward;
+                    flatDir.Normalize();
+
+                    // Push predator back half-way first, then move player out of any remaining overlap.
+                    PushSelf(-flatDir * (distance * 0.5f));
+                    Physics.SyncTransforms();
+
+                    if (Physics.ComputePenetration(
+                            player, player.transform.position, player.transform.rotation,
+                            col, transform.position, transform.rotation,
+                            out Vector3 remDir, out float remDist))
+                    {
+                        Vector3 remFlat = Vector3.ProjectOnPlane(remDir, Vector3.up);
+                        if (remFlat.sqrMagnitude < 0.0001f) remFlat = flatDir;
+                        remFlat.Normalize();
+
+                        bool wasGrounded = player.isGrounded;
+                        Vector3 playerDelta = remFlat * (remDist + 0.01f);
+                        if (wasGrounded) playerDelta.y = -0.02f;
+                        player.Move(playerDelta);
+                        Physics.SyncTransforms();
+
+                        if (Physics.ComputePenetration(
+                                player, player.transform.position, player.transform.rotation,
+                                col, transform.position, transform.rotation,
+                                out Vector3 finalDir, out float finalDist))
+                        {
+                            Vector3 finalFlat = Vector3.ProjectOnPlane(finalDir, Vector3.up);
+                            if (finalFlat.sqrMagnitude < 0.0001f) finalFlat = flatDir;
+                            PushSelf(-finalFlat.normalized * (finalDist + 0.01f));
+                            Physics.SyncTransforms();
+                        }
+                    }
+                }
+                else
+                {
+                    Vector3 slide = Vector3.ProjectOnPlane(player.transform.position - transform.position, Vector3.up);
+                    if (slide.sqrMagnitude < 0.0001f) slide = transform.forward;
+                    player.Move(direction * distance + slide.normalized * (0.15f * Mathf.Min(1f, distance * 4f)));
+                    Physics.SyncTransforms();
+                }
+            }
+        }
 
         public void CheckBite()
         {
-            if (!hunt || !hunt.Player || Time.timeScale <= 0f || SceneLoader.IsLoading ||
-                !agent.isOnNavMesh || !WithinBiteRange() || hunt.OnCrate() ||
+            if (!hunt || !hunt.Player || Time.timeScale <= 0f || SceneLoader.IsLoading) return;
+            ResolvePlayerCollision();
+            if (!agent.isOnNavMesh || !WithinBiteRange() || hunt.OnCrate() ||
                 TrapWhiteTree.Shelters(hunt.Player.transform) ||
                 !HasClearBitePath(hunt.Player.bounds.center)) return;
             if (state == State.Hunting && Time.time >= nextAttack)
@@ -194,11 +372,13 @@ namespace SunfallHaven.Environment
             Bounds player = hunt.Player.bounds;
             Vector3 offset = Vector3.ProjectOnPlane(player.center - transform.position, Vector3.up);
             // A visible lunge only counts when the two physical bodies are also close.
-            float reach = agent.radius + player.extents.x + 0.8f;
+            float reach = Mathf.Max(agent.radius, contactRadius) + player.extents.x + 0.9f;
+            float verticalReach = Mathf.Max(agent.height, bodyHeight);
+            bool facing = offset.sqrMagnitude < 0.0001f || Vector3.Dot(transform.forward, offset.normalized) > 0.55f;
             return offset.sqrMagnitude <= reach * reach &&
-                player.min.y < transform.position.y + agent.height &&
+                player.min.y < transform.position.y + verticalReach &&
                 player.max.y > transform.position.y &&
-                Vector3.Dot(transform.forward, offset.normalized) > 0.55f;
+                facing;
         }
 
         private bool HasClearBitePath(Vector3 center)
@@ -229,7 +409,7 @@ namespace SunfallHaven.Environment
         private void Chase()
         {
             agent.speed = wolf ? 11f : 9.5f;
-            agent.stoppingDistance = agent.radius + hunt.Player.bounds.extents.x - 0.1f;
+            agent.stoppingDistance = Mathf.Max(agent.radius, contactRadius) + hunt.Player.bounds.extents.x + 0.05f;
             if (Time.time >= nextRoute)
             {
                 nextRoute = Time.time + (wolf ? 0.45f : 0.85f);
