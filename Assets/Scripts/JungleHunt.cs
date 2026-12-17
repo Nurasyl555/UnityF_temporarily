@@ -10,13 +10,11 @@ using UnityEngine.SceneManagement;
 
 namespace SunfallHaven.Environment
 {
-    // Owns the ground navigation data for this instance of Jungle_Work.
+    // Uses the baked NavMesh from JungleNavigation.
     public sealed class JungleHunt : MonoBehaviour
     {
         public CharacterController Player { get; private set; }
         public DeadlyWhiteTree[] Hideouts { get; private set; }
-        private NavMeshData ground;
-        private NavMeshDataInstance instance;
         private bool restarting;
         private readonly List<JunglePredator> hunters = new List<JunglePredator>(2);
         private readonly List<(CuttableTree tree, NavMeshObstacle obstacle)> gates = new List<(CuttableTree, NavMeshObstacle)>();
@@ -54,68 +52,7 @@ namespace SunfallHaven.Environment
             }
             Hideouts = trees.ToArray();
             if (!Player || (!wolf && !bear)) return;
-            Bounds bounds = new Bounds(Player.transform.position, Vector3.zero);
-            foreach (var tree in trees) bounds.Encapsulate(tree.transform.position);
-            if (wolf) bounds.Encapsulate(wolf.position);
-            if (bear) bounds.Encapsulate(bear.position);
-            foreach (var portal in FindObjectsByType<JunglePortal>(FindObjectsSortMode.None))
-                if (portal.gameObject.scene == scene) bounds.Encapsulate(portal.transform.position);
-            bounds.Expand(new Vector3(120, 100, 120));
-
-            var sources = new List<NavMeshBuildSource>();
-            NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0,
-                new List<NavMeshBuildMarkup>(), sources);
-            for (int i = sources.Count - 1; i >= 0; i--)
-            {
-                var item = sources[i];
-                var col = item.component as Collider;
-                // Terrain is added explicitly below; its source owner varies by import settings.
-                if (item.shape == NavMeshBuildSourceShape.Terrain)
-                {
-                    sources.RemoveAt(i);
-                    continue;
-                }
-                if (!col || col.gameObject.scene != scene || col.isTrigger ||
-                    col.GetComponentInParent<CuttableTree>() ||
-                    col.transform.IsChildOf(Player.transform) ||
-                    (wolf && col.transform.IsChildOf(wolf)) || (bear && col.transform.IsChildOf(bear)))
-                {
-                    sources.RemoveAt(i);
-                    continue;
-                }
-                if (IsCrate(col.transform) || col.GetComponentInParent<DeadlyWhiteTree>() ||
-                    col.GetComponentInParent<TrapWhiteTree>() || col.GetComponentInParent<HazardZone>())
-                {
-                    item.area = 1; // These surfaces cannot be used as a path.
-                    sources[i] = item;
-                }
-            }
-            foreach (var terrain in FindObjectsByType<TerrainCollider>(FindObjectsSortMode.None))
-            {
-                if (terrain.gameObject.scene != scene || !terrain.enabled || !terrain.terrainData ||
-                    !terrain.bounds.Intersects(bounds)) continue;
-                sources.Add(new NavMeshBuildSource
-                {
-                    shape = NavMeshBuildSourceShape.Terrain,
-                    sourceObject = terrain.terrainData,
-                    transform = terrain.transform.localToWorldMatrix,
-                    area = 0
-                });
-            }
-            AddTrunks(scene, bounds, sources);
-            var settings = NavMesh.GetSettingsByID(0);
-            settings.agentRadius = 2.1f;
-            settings.agentHeight = 2.8f;
-            settings.agentClimb = 0.7f;
-            settings.overrideVoxelSize = true;
-            settings.voxelSize = 0.4f;
-            ground = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
-            if (!ground)
-            {
-                Debug.LogError("[Jungle Hunt] Could not build ground navigation.", this);
-                return;
-            }
-            instance = NavMesh.AddNavMeshData(ground);
+            AddTrunks(scene);
             if (!Player.TryGetComponent<NavMeshObstacle>(out _))
             {
                 var obstacle = Player.gameObject.AddComponent<NavMeshObstacle>();
@@ -169,6 +106,14 @@ namespace SunfallHaven.Environment
 
         private void LateUpdate()
         {
+            foreach (var hunter in hunters)
+                if (hunter && hunter.isActiveAndEnabled) hunter.PrepareContactPose();
+            if (hunters.Count == 2 && hunters[0] && hunters[1] &&
+                hunters[0].isActiveAndEnabled && hunters[1].isActiveAndEnabled)
+                hunters[0].SeparateFrom(hunters[1]);
+            foreach (var hunter in hunters)
+                if (hunter && hunter.isActiveAndEnabled) hunter.CheckBite();
+
             if (ears && Player && cameraListener) PositionListener();
             foreach (var gate in gates)
             {
@@ -178,7 +123,7 @@ namespace SunfallHaven.Environment
             }
         }
 
-        private void AddTrunks(Scene scene, Bounds bounds, List<NavMeshBuildSource> sources)
+        private void AddTrunks(Scene scene)
         {
             // Most forest prefabs have a trunk mesh and separate leaf meshes, with no physics collider.
             foreach (var root in scene.GetRootGameObjects())
@@ -187,35 +132,24 @@ namespace SunfallHaven.Environment
                 var cut = tree.GetComponent<CuttableTree>();
                 if (!cut && !tree.name.StartsWith("Tree_", System.StringComparison.OrdinalIgnoreCase) &&
                     !tree.GetComponent<DeadlyWhiteTree>() && !tree.GetComponent<TrapWhiteTree>()) continue;
-                if (!bounds.Contains(tree.position)) continue;
                 var trunk = tree.GetComponent<Renderer>();
                 float radius = trunk ? Mathf.Clamp(trunk.bounds.size.y * 0.065f, 0.85f, 3.6f) : 1.5f;
                 Vector3 center = tree.position + Vector3.up * 4f;
                 if (cut)
                 {
-                    // These holes must reopen when trees fall and close again on respawn.
-                    var gate = new GameObject("Path Tree Obstacle");
-                    gate.transform.SetParent(transform, false);
-                    gate.transform.position = center;
-                    var obstacle = gate.AddComponent<NavMeshObstacle>();
-                    obstacle.shape = NavMeshObstacleShape.Capsule;
-                    obstacle.height = 20f;
-                    obstacle.radius = radius + 3f;
+                    // Reuse the obstacle configured in the Inspector.
+                    var obstacle = cut.GetComponent<NavMeshObstacle>();
+                    if (!obstacle)
+                    {
+                        Debug.LogWarning("[Jungle Hunt] Missing NavMeshObstacle on " + tree.name, tree);
+                        continue;
+                    }
                     obstacle.carving = true;
-                    obstacle.carveOnlyStationary = false;
-                    obstacle.enabled = !cut.IsCut;
+                    obstacle.enabled = cut.isActiveAndEnabled && !cut.IsCut;
                     gates.Add((cut, obstacle));
                     continue;
                 }
                 trunks.Add((center, radius));
-                float width = (radius + 2.1f) * 2f;
-                sources.Add(new NavMeshBuildSource
-                {
-                    shape = NavMeshBuildSourceShape.ModifierBox,
-                    transform = Matrix4x4.TRS(center, Quaternion.identity, Vector3.one),
-                    size = new Vector3(width, 20f, width),
-                    area = 1
-                });
             }
         }
 
@@ -293,8 +227,6 @@ namespace SunfallHaven.Environment
                 ears.gameObject.SetActive(false);
                 cameraListener.enabled = true;
             }
-            if (instance.valid) instance.Remove();
-            if (ground) Destroy(ground);
         }
     }
 }
