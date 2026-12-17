@@ -177,6 +177,14 @@ namespace SunfallHaven.UI
         {
             scene = string.Empty;
             summary = string.Empty;
+            if (pausedGame != null)
+            {
+                scene = pausedGame.gameObject.scene.name;
+                string zone = scene == "Jungle_Work" ? "Whispering Jungle" : scene;
+                int items = GameSaveSystem.LoadItems().Count;
+                summary = items > 0 ? $"{zone}  ·  {items} {(items == 1 ? "item" : "items")}" : zone;
+                return true;
+            }
             if (GameSaveSystem.JourneyCompleted) return false;
 
             if (GameSaveSystem.HasSavedProgress())
@@ -221,6 +229,11 @@ namespace SunfallHaven.UI
         private void OnContinue()
         {
             if (SceneLoader.IsLoading) return;
+            if (pausedGame != null)
+            {
+                pausedGame.ResumeFromMainMenu();
+                return;
+            }
             if (TryReadJourney(out string scene, out _)) StartGame(scene);
             else RefreshPlayFlow();
         }

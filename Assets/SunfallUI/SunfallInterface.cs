@@ -29,10 +29,15 @@ namespace SunfallHaven.UI
         [SerializeField] RawImage machete;
         [SerializeField] Text inventoryText;
 
-        const float WaterWarningDistance = 3f;
+        static readonly Color HudSurface = new Color32(34, 18, 44, 185);
 
-        RectTransform settingsPanel, promptBox, promptKey, toastBox, waterWarning, waterDeath, mouseLookHint;
-        TMP_Text objectiveText, promptText, toastText, timerText, equipmentText;
+        RectTransform settingsPanel, equipmentBox, promptBox, promptKey, toastBox, waterDeath, mouseLookHint;
+        TMP_Text objectiveText, promptText, toastText, timerText;
+        CanvasGroup hudGroup;
+        AnimatedHudElement toastAnim, promptAnim, hintAnim, equipAnim, waterDeathAnim;
+        bool waterDeathVisible;
+        string lastObjective;
+        float objectiveFade = 1f;
         Button waterRetryButton;
         SunfallGameplayTheme gameplayTheme;
         HazardZone[] hazards;
@@ -215,7 +220,7 @@ namespace SunfallHaven.UI
             if (replayButton) replayButton.onClick.AddListener(NewGame);
             if (winMenuButton) winMenuButton.onClick.AddListener(Menu);
 
-            if (playerRespawn && waterWarning)
+            if (playerRespawn && System.Array.Exists(hazards, hazard => hazard && hazard.IsWater))
             {
                 BuildWaterDeath();
                 playerRespawn.OnWaterDeathRequested += ShowWaterDeath;
@@ -267,66 +272,58 @@ namespace SunfallHaven.UI
         {
             if (hud) hud.gameObject.SetActive(false);
             hud = Layer("Gameplay HUD");
-            var location = GameplayPanel(hud, "Location", .028f, .882f, .31f, .957f);
+            hudGroup = hud.gameObject.AddComponent<CanvasGroup>();
+            hudGroup.alpha = 0f;
+
+            // Single compact top-left card: region title + short 1-line goal.
+            var goal = HudPanel(hud, "Objective", .016f, .902f, .280f, .978f);
             var region = activeSceneName == "Jungle_Work" ? "Jungle" : activeSceneName;
-            GameplayLabel(location, region.ToUpperInvariant(), .07f, .12f, .93f, .88f, 32,
+            GameplayLabel(goal, region.ToUpperInvariant(), .05f, .54f, .95f, .90f, 13,
                 SunfallGameplayTheme.Gold, heading: true);
-
-            var goal = GameplayPanel(hud, "Objective", .028f, .767f, .47f, .867f);
-            GameplayLabel(goal, "OBJECTIVE", .045f, .65f, .955f, .92f, 14, SunfallGameplayTheme.Gold, heading: true);
-            objectiveText = GameplayLabel(goal, "", .045f, .10f, .955f, .62f, 19, SunfallGameplayTheme.Cream);
-
-            if (activeSceneName == "Jungle_Work")
-            {
-                var hint = GameplayPanel(hud, "Predator Shelter Hint", .028f, .69f, .47f, .755f);
-                GameplayLabel(hint, "Small white fir trees protect you from predators.",
-                    .045f, .08f, .955f, .92f, 18, SunfallGameplayTheme.Cream);
-            }
-
-            var equipment = GameplayPanel(hud, "Equipment", .739f, .882f, .972f, .957f);
-            equipmentText = GameplayLabel(equipment, "", .07f, .10f, .93f, .90f, 18,
-                SunfallGameplayTheme.Cream, center: true);
+            objectiveText = GameplayLabel(goal, "", .05f, .10f, .95f, .54f, 15, SunfallGameplayTheme.Cream);
+            lastObjective = null;
+            objectiveFade = 1f;
 
             if (levelTimer)
             {
-                var timer = GameplayPanel(hud, "Timer", .789f, .787f, .972f, .867f);
-                timerText = GameplayLabel(timer, "", .07f, .12f, .93f, .88f, 22,
+                var timer = HudPanel(hud, "Timer", .882f, .932f, .985f, .978f);
+                timerText = GameplayLabel(timer, "", .07f, .12f, .93f, .88f, 15,
                     SunfallGameplayTheme.Gold, center: true, heading: true);
             }
 
-            promptBox = GameplayPanel(hud, "Prompt", .32f, .14f, .68f, .218f);
-            promptKey = Rect(promptBox, "Interact Key", .05f, .17f, .16f, .83f);
+            float equipBottom = levelTimer ? .880f : .932f;
+            float equipTop = levelTimer ? .922f : .978f;
+            equipmentBox = HudPanel(hud, "Equipment", .882f, equipBottom, .985f, equipTop);
+            GameplayLabel(equipmentBox, "MACHETE", .07f, .12f, .93f, .88f, 12,
+                SunfallGameplayTheme.Cream, center: true, heading: true);
+            equipAnim = new AnimatedHudElement(equipmentBox, new Vector2(14f, 0f), 0.92f, 0.24f, 0.30f);
+
+            promptBox = HudPointPanel(hud, "Prompt", new Vector2(0.5f, 0.125f), new Vector2(200f, 38f));
+            promptKey = Rect(promptBox, "Interact Key", 0f, 0.5f, 0f, 0.5f);
+            promptKey.pivot = new Vector2(0f, 0.5f);
+            promptKey.anchoredPosition = new Vector2(9f, 0f);
+            promptKey.sizeDelta = new Vector2(24f, 24f);
             gameplayTheme.Surface(promptKey, SunfallGameplayTheme.Gold);
-            GameplayLabel(promptKey, "E", .06f, .06f, .94f, .94f, 25,
+            GameplayLabel(promptKey, "E", .06f, .06f, .94f, .94f, 14,
                 SunfallGameplayTheme.Panel, center: true, heading: true);
             promptKey.gameObject.SetActive(false);
-            promptText = GameplayLabel(promptBox, "", .05f, .10f, .95f, .90f, 22,
+            promptText = GameplayLabel(promptBox, "", 0f, 0f, 1f, 1f, 14,
                 SunfallGameplayTheme.Cream, center: true);
-            promptBox.gameObject.SetActive(false);
+            promptAnim = new AnimatedHudElement(promptBox, new Vector2(0f, -12f), 0.95f, 0.16f, 0.26f);
 
-            toastBox = GameplayPanel(hud, "Toast", .34f, .875f, .716f, .957f);
-            toastText = GameplayLabel(toastBox, "", .055f, .10f, .945f, .90f, 17,
+            toastBox = HudPointPanel(hud, "Toast", new Vector2(0.5f, 0.955f), new Vector2(220f, 38f));
+            toastText = GameplayLabel(toastBox, "", 0f, 0f, 1f, 1f, 14,
                 SunfallGameplayTheme.Cream, center: true);
-            toastBox.gameObject.SetActive(false);
+            toastText.rectTransform.offsetMin = new Vector2(16f, 4f);
+            toastText.rectTransform.offsetMax = new Vector2(-16f, -4f);
+            toastAnim = new AnimatedHudElement(toastBox, new Vector2(0f, 16f), 0.94f, 0.22f, 0.55f);
 
             if (thirdPersonCamera && !Application.isMobilePlatform)
             {
-                mouseLookHint = GameplayPanel(hud, "Mouse Look Hint", .482f, .772f, .775f, .867f);
-                GameplayLabel(mouseLookHint, "CLICK TO LOOK AROUND", .05f, .52f, .95f, .92f, 17,
-                    SunfallGameplayTheme.Gold, center: true, heading: true);
-                GameplayLabel(mouseLookHint, "Esc to pause and free the cursor", .05f, .08f, .95f, .49f, 14,
+                mouseLookHint = HudPanel(hud, "Mouse Look Hint", .41f, .022f, .59f, .056f);
+                GameplayLabel(mouseLookHint, "LMB: Look  ·  Esc: Pause", .05f, .08f, .95f, .92f, 12,
                     SunfallGameplayTheme.Cream, center: true);
-                mouseLookHint.gameObject.SetActive(false);
-            }
-
-            if (System.Array.Exists(hazards, hazard => hazard.IsWater))
-            {
-                waterWarning = GameplayPanel(hud, "Dangerous Water", .235f, .234f, .765f, .328f);
-                GameplayLabel(waterWarning, "DANGEROUS WATER", .045f, .52f, .955f, .91f, 18,
-                    SunfallGameplayTheme.Gold, center: true, heading: true);
-                GameplayLabel(waterWarning, "Entering the water is fatal. Stay on dry land.",
-                    .045f, .09f, .955f, .52f, 17, SunfallGameplayTheme.Cream, center: true);
-                waterWarning.gameObject.SetActive(false);
+                hintAnim = new AnimatedHudElement(mouseLookHint, new Vector2(0f, -10f), 0.96f, 0.22f, 0.32f);
             }
         }
 
@@ -346,13 +343,15 @@ namespace SunfallHaven.UI
             waterRetryButton = GameplayButton(card, "TRY AGAIN", .12f, .247f, .88f, .408f,
                 SunfallGameplayTheme.Coral, RetryWaterDeath);
             GameplayButton(card, "MAIN MENU", .12f, .07f, .88f, .211f, SunfallGameplayTheme.ButtonSecondary, Menu);
-            waterDeath.gameObject.SetActive(false);
+            waterDeathAnim = new AnimatedHudElement(waterDeath, Vector2.zero, 0.96f, 0.24f, 0.20f, allowRaycasts: true);
+            waterDeathVisible = false;
         }
 
         void ShowWaterDeath()
         {
             flow.ShowDefeat();
             if (settingsPanel) settingsPanel.gameObject.SetActive(false);
+            waterDeathVisible = true;
             waterDeath.gameObject.SetActive(true);
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(waterRetryButton.gameObject);
         }
@@ -367,7 +366,7 @@ namespace SunfallHaven.UI
             }
 
             playerRespawn.RetryWaterDeath();
-            waterDeath.gameObject.SetActive(false);
+            waterDeathVisible = false;
             flow.ResumeAfterDefeat();
             waterRetryButton.interactable = true;
         }
@@ -473,63 +472,54 @@ namespace SunfallHaven.UI
         {
             if (isMenu) return;
 
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+
             if (toastTimer > 0f)
             {
-                toastTimer -= Time.unscaledDeltaTime;
-                if (toastTimer <= 0f && toastBox)
-                {
-                    toastBox.gameObject.SetActive(false);
-                }
+                toastTimer -= dt;
             }
+            toastAnim?.Tick(toastTimer > 0f, dt);
+            waterDeathAnim?.Tick(waterDeathVisible, dt);
 
             if (!hud || !hud.gameObject.activeSelf) return;
 
-            bool equipped = bag && bag.HasItem("Machete");
-            equipmentText.text = equipped ? "MACHETE EQUIPPED" : "NO MACHETE";
+            if (hudGroup && hudGroup.alpha < 1f)
+            {
+                hudGroup.alpha = Mathf.MoveTowards(hudGroup.alpha, 1f, dt / 0.32f);
+            }
 
-            UpdateObjectiveText(equipped);
-            UpdateInteractionPrompt();
+            bool equipped = bag && bag.HasItem("Machete");
+            equipAnim?.Tick(equipped, dt);
+
+            UpdateObjectiveText(equipped, dt);
+            UpdateInteractionPrompt(dt);
             UpdateTimerDisplay();
-            UpdateWaterWarning();
-            if (mouseLookHint)
+            if (hintAnim != null)
             {
                 bool showHint = Mouse.current != null && Cursor.lockState != CursorLockMode.Locked && !SceneLoader.IsLoading;
-                if (mouseLookHint.gameObject.activeSelf != showHint) mouseLookHint.gameObject.SetActive(showHint);
+                hintAnim.Tick(showHint, dt);
             }
         }
 
         void UpdateTimerDisplay()
         {
             if (!timerText || !levelTimer) return;
-            timerText.text = $"TIME  {levelTimer.GetFormattedTime()}";
+            timerText.text = levelTimer.GetFormattedTime();
             timerText.color = levelTimer.RemainingSeconds <= 20f
                 ? (Color)new Color32(255, 143, 123, 255)
                 : SunfallGameplayTheme.Gold;
         }
 
-        void UpdateWaterWarning()
-        {
-            if (!waterWarning || !playerRespawn) return;
-            Vector3 position = playerRespawn.transform.position;
-            bool nearWater = false;
-            foreach (var hazard in hazards)
-            {
-                if (!hazard || !hazard.IsNearWater(position, WaterWarningDistance)) continue;
-                nearWater = true;
-                break;
-            }
-            if (waterWarning.gameObject.activeSelf != nearWater) waterWarning.gameObject.SetActive(nearWater);
-        }
-
-        void UpdateObjectiveText(bool hasMachete)
+        void UpdateObjectiveText(bool hasMachete, float dt)
         {
             if (!objectiveText) return;
 
+            string next = objectiveText.text;
             if (activeSceneName == "Beach")
             {
-                objectiveText.text = hasMachete
-                    ? "Enter the portal to the Jungle"
-                    : "Cross the crates and find the Machete";
+                next = hasMachete
+                    ? "Enter the Jungle portal"
+                    : "Find the Machete";
             }
             else if (activeSceneName == "Jungle_Work")
             {
@@ -544,9 +534,9 @@ namespace SunfallHaven.UI
                     CuttableTree.GetGoalProgress(out cutCount, out totalCount);
                 }
 
-                objectiveText.text = cutCount < totalCount
-                    ? $"Cut path trees ({cutCount}/{totalCount})"
-                    : "Cross the bridge to the Lighthouse portal";
+                next = cutCount < totalCount
+                    ? $"Cut trees ({cutCount}/{totalCount}) · Hide in firs"
+                    : "Reach Lighthouse portal";
             }
             else if (activeSceneName == "Lighthouse")
             {
@@ -559,61 +549,84 @@ namespace SunfallHaven.UI
                 if (campfireBurning || palmsRemaining)
                 {
                     if (campfireBurning && palmsRemaining)
-                        objectiveText.text = $"Put out campfire & cut palms ({cut1}/{total1})";
+                        next = $"Put out fire, cut palms ({cut1}/{total1})";
                     else if (campfireBurning)
-                        objectiveText.text = "Put out the campfire by the tents";
+                        next = "Put out the campfire";
                     else
-                        objectiveText.text = $"Cut all palms on Island 1 ({cut1}/{total1})";
-                    return;
+                        next = $"Cut palms ({cut1}/{total1})";
                 }
-
-                CuttableTree.GetGroupProgress("Island2", out int cut2, out int total2);
-                if (total2 > 0 && cut2 < total2)
+                else
                 {
-                    objectiveText.text = $"Cross to Island 2 & cut pines ({cut2}/{total2})";
-                    return;
+                    CuttableTree.GetGroupProgress("Island2", out int cut2, out int total2);
+                    if (total2 > 0 && cut2 < total2)
+                    {
+                        next = $"Cut pines on Island 2 ({cut2}/{total2})";
+                    }
+                    else
+                    {
+                        bool lit = lighthouseBeacon != null && lighthouseBeacon.IsActivated;
+                        next = lit
+                            ? "Open the Treasure Chest"
+                            : "Pull the Lighthouse lever";
+                    }
                 }
+            }
 
-                bool lit = lighthouseBeacon != null && lighthouseBeacon.IsActivated;
-                objectiveText.text = lit
-                    ? "Jump to Island 3 & open the Treasure Chest!"
-                    : "Activate the Lighthouse lever";
+            if (next != lastObjective)
+            {
+                bool hadPrevious = !string.IsNullOrEmpty(lastObjective);
+                lastObjective = next;
+                objectiveText.text = next;
+                if (hadPrevious) objectiveFade = 0.2f;
+            }
+
+            if (objectiveFade < 1f)
+            {
+                objectiveFade = Mathf.MoveTowards(objectiveFade, 1f, dt / 0.28f);
+                float eased = 1f - Mathf.Pow(1f - objectiveFade, 2f);
+                Color c = SunfallGameplayTheme.Cream;
+                c.a = eased;
+                objectiveText.color = c;
             }
         }
 
-        void UpdateInteractionPrompt()
+        void UpdateInteractionPrompt(float dt)
         {
             if (!promptBox || !promptText) return;
 
             string current = interaction != null ? interaction.CurrentPrompt : string.Empty;
             bool show = !string.IsNullOrEmpty(current);
-            if (promptBox.gameObject.activeSelf != show)
-            {
-                promptBox.gameObject.SetActive(show);
-            }
 
-            if (!show) return;
+            if (show)
+            {
+                const string pressPrefix = "Press E to ";
+                const string keyPrefix = "[E] ";
+                string action = null;
+                if (current.StartsWith(pressPrefix, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    action = current.Substring(pressPrefix.Length);
+                }
+                else if (current.StartsWith(keyPrefix, System.StringComparison.Ordinal))
+                {
+                    action = current.Substring(keyPrefix.Length);
+                }
 
-            const string pressPrefix = "Press E to ";
-            const string keyPrefix = "[E] ";
-            string action = null;
-            if (current.StartsWith(pressPrefix, System.StringComparison.OrdinalIgnoreCase))
-            {
-                action = current.Substring(pressPrefix.Length);
-            }
-            else if (current.StartsWith(keyPrefix, System.StringComparison.Ordinal))
-            {
-                action = current.Substring(keyPrefix.Length);
-            }
-
-            bool showKey = !string.IsNullOrEmpty(action);
-            if (promptKey.gameObject.activeSelf != showKey)
-            {
-                promptKey.gameObject.SetActive(showKey);
-                promptText.rectTransform.anchorMin = new Vector2(showKey ? .20f : .05f, .10f);
+                bool showKey = !string.IsNullOrEmpty(action);
+                string display = showKey ? char.ToUpperInvariant(action[0]) + action.Substring(1) : current;
+                if (promptKey.gameObject.activeSelf != showKey)
+                {
+                    promptKey.gameObject.SetActive(showKey);
+                }
                 promptText.alignment = showKey ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
+                promptText.rectTransform.offsetMin = new Vector2(showKey ? 41f : 14f, 4f);
+                promptText.rectTransform.offsetMax = new Vector2(-14f, -4f);
+                promptText.text = display;
+                float textWidth = promptText.GetPreferredValues(display).x;
+                float boxWidth = Mathf.Clamp(textWidth + (showKey ? 56f : 28f), 108f, 560f);
+                promptBox.sizeDelta = new Vector2(boxWidth, 38f);
             }
-            promptText.text = showKey ? char.ToUpperInvariant(action[0]) + action.Substring(1) : current;
+
+            promptAnim?.Tick(show, dt);
         }
 
         void OpenSettings()
@@ -672,22 +685,28 @@ namespace SunfallHaven.UI
             if (sensitivityLabel) sensitivityLabel.text = $"Mouse Sensitivity: {value:F2}";
         }
 
-        void ShowWarningToast(string msg) => ShowToast(msg, SunfallGameplayTheme.Gold, 2.2f);
-        void ShowAccentToast(string msg) => ShowToast(msg, SunfallGameplayTheme.Cream, 3.0f);
-        void ShowRespawnToast() => ShowToast("RETURNED TO CHECKPOINT", SunfallGameplayTheme.Cream, 1.5f);
+        void ShowWarningToast(string msg) => ShowToast(msg, SunfallGameplayTheme.Gold, 1.8f);
+        void ShowAccentToast(string msg) => ShowToast(msg, SunfallGameplayTheme.Cream, 2.4f);
+        void ShowRespawnToast() => ShowToast("Checkpoint", SunfallGameplayTheme.Cream, 1.15f);
 
         void ShowToast(string msg, Color color, float duration)
         {
             if (!toastBox || !toastText || string.IsNullOrEmpty(msg)) return;
             toastText.text = msg;
             toastText.color = color;
+            float textWidth = toastText.GetPreferredValues(msg).x;
+            toastBox.sizeDelta = new Vector2(Mathf.Clamp(textWidth + 34f, 128f, 580f), 38f);
             toastTimer = duration;
-            toastBox.gameObject.SetActive(true);
+            toastAnim?.Retrigger();
         }
 
         void PauseChanged(bool paused)
         {
-            if (hud) hud.gameObject.SetActive(!paused);
+            if (hud)
+            {
+                hud.gameObject.SetActive(!paused);
+                if (!paused && hudGroup) hudGroup.alpha = 0f;
+            }
             if (interaction) interaction.enabled = !paused;
             if (!paused && settingsPanel) settingsPanel.gameObject.SetActive(false);
         }
@@ -758,6 +777,24 @@ namespace SunfallHaven.UI
         {
             var rect = Rect(parent, name, x, y, right, top);
             gameplayTheme.Surface(rect, SunfallGameplayTheme.Panel);
+            return rect;
+        }
+
+        RectTransform HudPanel(RectTransform parent, string name, float x, float y, float right, float top)
+        {
+            var rect = Rect(parent, name, x, y, right, top);
+            var img = gameplayTheme.Surface(rect, HudSurface);
+            img.pixelsPerUnitMultiplier = 2.6f;
+            return rect;
+        }
+
+        RectTransform HudPointPanel(RectTransform parent, string name, Vector2 anchor, Vector2 size)
+        {
+            var rect = Rect(parent, name, anchor.x, anchor.y, anchor.x, anchor.y);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = size;
+            var img = gameplayTheme.Surface(rect, HudSurface);
+            img.pixelsPerUnitMultiplier = 2.6f;
             return rect;
         }
 
@@ -867,6 +904,94 @@ namespace SunfallHaven.UI
             slider.SetValueWithoutNotify(Mathf.Clamp(initial, min, max));
             slider.onValueChanged.AddListener(onChanged);
             return slider;
+        }
+
+        sealed class AnimatedHudElement
+        {
+            readonly RectTransform rect;
+            readonly CanvasGroup group;
+            readonly Vector2 hiddenOffset;
+            readonly float hiddenScale;
+            readonly float showDuration;
+            readonly float hideDuration;
+            readonly bool allowRaycasts;
+            float progress;
+
+            public AnimatedHudElement(RectTransform target, Vector2 offset, float scale,
+                float fadeInDuration, float fadeOutDuration, bool allowRaycasts = false)
+            {
+                rect = target;
+                hiddenOffset = offset;
+                hiddenScale = scale;
+                showDuration = Mathf.Max(0.01f, fadeInDuration);
+                hideDuration = Mathf.Max(0.01f, fadeOutDuration);
+                this.allowRaycasts = allowRaycasts;
+
+                if (!rect.TryGetComponent(out group))
+                {
+                    group = rect.gameObject.AddComponent<CanvasGroup>();
+                }
+                group.alpha = 0f;
+                group.interactable = false;
+                group.blocksRaycasts = false;
+                rect.anchoredPosition = hiddenOffset;
+                rect.localScale = Vector3.one * hiddenScale;
+                rect.gameObject.SetActive(false);
+            }
+
+            public void Retrigger()
+            {
+                if (!rect) return;
+                if (!rect.gameObject.activeSelf)
+                {
+                    progress = 0f;
+                    rect.gameObject.SetActive(true);
+                }
+                else if (progress > 0.72f)
+                {
+                    progress = 0.72f;
+                }
+                Apply(1f - Mathf.Pow(1f - progress, 3f), true);
+            }
+
+            public void Tick(bool visible, float dt)
+            {
+                if (!rect) return;
+
+                if (visible)
+                {
+                    if (!rect.gameObject.activeSelf) rect.gameObject.SetActive(true);
+                    if (progress < 1f)
+                    {
+                        progress = Mathf.MoveTowards(progress, 1f, dt / showDuration);
+                        float eased = 1f - Mathf.Pow(1f - progress, 3f);
+                        Apply(eased, true);
+                    }
+                }
+                else if (rect.gameObject.activeSelf)
+                {
+                    progress = Mathf.MoveTowards(progress, 0f, dt / hideDuration);
+                    float eased = progress * progress * (3f - 2f * progress);
+                    Apply(eased, false);
+                    if (progress <= 0.001f)
+                    {
+                        rect.gameObject.SetActive(false);
+                    }
+                }
+            }
+
+            void Apply(float t, bool active)
+            {
+                group.alpha = t;
+                if (allowRaycasts)
+                {
+                    bool interactive = active && t > 0.05f;
+                    group.interactable = interactive;
+                    group.blocksRaycasts = interactive;
+                }
+                rect.anchoredPosition = Vector2.LerpUnclamped(hiddenOffset, Vector2.zero, t);
+                rect.localScale = Vector3.one * Mathf.LerpUnclamped(hiddenScale, 1f, t);
+            }
         }
     }
 }
