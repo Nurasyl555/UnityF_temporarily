@@ -13,6 +13,7 @@ namespace SunfallHaven.Interaction
     {
         [Header("Detection")]
         [SerializeField] private float interactRadius = 2.5f;
+        [SerializeField, Min(0f)] private float treeInteractRadius = 0.8f;
         [SerializeField] private Vector3 detectionOffset = new Vector3(0f, 0.9f, 0f);
         [SerializeField] private LayerMask interactableLayers = ~0;
 
@@ -50,16 +51,33 @@ namespace SunfallHaven.Interaction
         private void UpdateNearestInteractable()
         {
             Vector3 center = transform.position + detectionOffset;
+            IInteractable nearest = null;
+            float nearestSqrDist = float.MaxValue;
+
+            FindNearestInteractable(center, interactRadius, treesOnly: false, ref nearest, ref nearestSqrDist);
+            FindNearestInteractable(center, Mathf.Min(treeInteractRadius, interactRadius),
+                treesOnly: true, ref nearest, ref nearestSqrDist);
+
+            CurrentInteractable = nearest;
+            string nextPrompt = nearest != null ? nearest.GetInteractionPrompt(gameObject) : string.Empty;
+
+            if (nextPrompt != CurrentPrompt)
+            {
+                CurrentPrompt = nextPrompt;
+                OnPromptChanged?.Invoke(CurrentPrompt);
+            }
+        }
+
+        private void FindNearestInteractable(
+            Vector3 center, float radius, bool treesOnly, ref IInteractable nearest, ref float nearestSqrDist)
+        {
             int hitCount = Physics.OverlapSphereNonAlloc(
                 center,
-                interactRadius,
+                radius,
                 hitBuffer,
                 interactableLayers,
                 QueryTriggerInteraction.Collide
             );
-
-            IInteractable nearest = null;
-            float nearestSqrDist = float.MaxValue;
 
             for (int i = 0; i < hitCount; i++)
             {
@@ -70,26 +88,20 @@ namespace SunfallHaven.Interaction
                 }
 
                 IInteractable interactable = col.GetComponentInParent<IInteractable>();
-                if (interactable == null)
+                if (interactable == null || (interactable is CuttableTree) != treesOnly)
                 {
                     continue;
                 }
 
-                float sqrDist = (col.ClosestPoint(center) - center).sqrMagnitude;
+                // Overlap works with concave meshes, but ClosestPoint does not.
+                float sqrDist = col is MeshCollider mesh && !mesh.convex
+                    ? radius * radius
+                    : (col.ClosestPoint(center) - center).sqrMagnitude;
                 if (sqrDist < nearestSqrDist)
                 {
                     nearestSqrDist = sqrDist;
                     nearest = interactable;
                 }
-            }
-
-            CurrentInteractable = nearest;
-            string nextPrompt = nearest != null ? nearest.GetInteractionPrompt(gameObject) : string.Empty;
-
-            if (nextPrompt != CurrentPrompt)
-            {
-                CurrentPrompt = nextPrompt;
-                OnPromptChanged?.Invoke(CurrentPrompt);
             }
         }
 
@@ -120,6 +132,8 @@ namespace SunfallHaven.Interaction
         {
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(transform.position + detectionOffset, interactRadius);
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(transform.position + detectionOffset, Mathf.Min(treeInteractRadius, interactRadius));
         }
     }
 }
